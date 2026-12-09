@@ -1,18 +1,23 @@
-# Wonderlog — pre-onboarding Play senza falsa certificazione
+# Wonderlog — Google Play documentazione source-bound
 
-Snapshot `85a6fbcc914224b6753d9e405cc8fbc2e4d40cc6`, checklist App Factory Google Play 09/12/2026, sez. 1–12. **FLUTTER_MIGRATION_NATIVE_UNRESOLVED:** Flutter attivo in flutter/, donor Kotlin storico; android/ non verificato come release source committata della Flutter corrente
+PDF checklist App Factory 09/12/2026, sez. 1–12. Snapshot `main@85a6fbcc914224b6753d9e405cc8fbc2e4d40cc6`; **nessun gate PASS e nessuna release autorizzata**.
 
-## Specificità
-- [ ] Viaggi, foto, geotag, diario e Life Bridge con Anna's Diary: dati condivisi solo con consenso, COPY vs LINK e gestione cancellazione tra le app.
-- [ ] Google Play RevenueCat presente in pubspec della nuova Flutter: confermare prodotti/mapping e privacy provider solo sulla candidata con SDK reale.
-- [ ] Verificare licenza delle mappe e dati GPS, backup/cloud opzionali, cronologia e file GPX/media; generare AAB della linea Flutter, non usare l'identità del donor Kotlin.
+## Identità Android verificata da sorgente
+- `flutter/tool/prepare_generated_platforms.py` preserva **`com.aistudio.wanderlogmemories.pqrzmx`** nel progetto Flutter generato.
+- L'Android production workflow mantiene la stessa identità e richiede continuità del firmatario, controllo versionCode e snapshot Room prima della migrazione a Drift.
+- **Mai sostituire il package legacy con un identificatore nuovo senza piano esplicito**: impedirebbe l'aggiornamento in-place e la migrazione dei dati utente. Non usare invece APK binari/donor della vecchia Kotlin come prova di QA Flutter.
 
-## Checklist comune finché non è definita una vera release Android
-- [ ] Fissare package ID, targetSdk e build di release verificabile, versione, firma e SHA AAB.
-- [ ] Inventariare SDK e merged manifest, consenso, rete, dati privati, backup, dati di localizzazione, cloud, annunci e Billing realmente presenti.
-- [ ] Scrivere/ospitare privacy policy HTTPS per app, accesso dentro l'app, Data Safety nel portale e cancellazione account dove applicabile.
-- [ ] Definire trader/merchant/fiscalità/contatti/paesi/prezzo tramite titolare e professionista.
-- [ ] Store listing veritiero, contenuti licenziati, icona e screenshot reali, test su device e Internal Testing / closed test secondo account.
-- [ ] Solo quando package e AAB diventano verificabili adottare Release Kit v1 con 14 gate senza promozioni PASS.
+## Obblighi specifici
+- [ ] Verificare davvero la migrazione Room v6 → Drift schema attuale preservando viaggi, media e backup, con update signed e rollback sicuro.
+- [ ] Cloud Supabase e Storage con RLS, backup/restore Premium e account: dati GPS/viaggi/foto/private media, retention, accesso, cancellazione e trasferimenti GDPR.
+- [ ] RevenueCat `purchases_flutter` e Store Billing solo sul candidato reale; configurare prodotti, test sandbox, pending/restore/refund/revoke.
+- [ ] MapLibre/offline, routing, Nominatim, map tile terms/attributions, chiamate per coordinate e provider; no promesse offline universali.
+- [ ] Life Bridge Anna's Diary COPY/LINK e privacy cross-app: test di condivisione e revoca; nessuna duplicazione silenziosa media privata.
+- [ ] Merged manifest generato: verificare accessi media/location, targetSdk 36, eventuali FGS SDK transitivi; lo stato dei gate non segue dalla sola pubspec.
 
-La registrazione STAGING.json NON è un manifest Release Kit, Play Console e signing non sono stati toccati.
+## Standard generale
+- [ ] Identità Play/trader/merchant, fiscalità e contatti approvati dal titolare.
+- [ ] Privacy HTML HTTPS in-app, questionario Data Safety accurato per account/sync/terzi, cancellazione utente in-app e link esterno.
+- [ ] Diritti asset/immagini/diario, listing e screenshot della candidata, firma permanente, SHA AAB, test fisici e Play Internal/closed se applicabile.
+
+Flag dichiarati, non certificati: {"accounts":true,"ads":false,"in_app_purchases":true,"cloud_sync":true,"foreground_service":false,"sensitive_permissions":true}. Niente credenziali/URL inventati.
