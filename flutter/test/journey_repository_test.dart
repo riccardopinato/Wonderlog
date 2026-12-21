@@ -4,7 +4,8 @@ import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wonderlog/core/database/wonderlog_database.dart' hide MemoryAttachment;
+import 'package:wonderlog/core/database/wonderlog_database.dart'
+    hide MemoryAttachment;
 import 'package:wonderlog/features/memories/data/drift_wonderlog_repository.dart';
 import 'package:wonderlog/features/memories/domain/memory_models.dart';
 
@@ -52,70 +53,72 @@ void main() {
     );
   });
 
-  test('archive restore and deletion impact preserve lifecycle semantics',
-      () async {
-    final journey = await repository.createJourney(
-      title: 'Dolomiti',
-      destination: 'Cortina',
-      startDate: DateTime(2026, 7, 1),
-      endDate: DateTime(2026, 7, 2),
-    );
-    final now = DateTime.utc(2026, 7, 1);
-    await repository.saveMemory(
-      MemoryEntry(
-        id: 'memory-1',
-        journeyId: journey.id,
-        title: 'Passo',
-        journalText: '',
-        locationName: '',
-        date: now,
-        mood: Mood.calm,
-        tags: const [],
-        createdAt: now,
-        updatedAt: now,
-      ),
-    );
-    await repository.savePhoto(
-      AlbumPhotoEntry(
-        id: 'photo-1',
-        journeyId: journey.id,
-        localUri: 'media://photo-1',
-        thumbnailUri: 'media://photo-1',
-        originalUri: '/tmp/photo.jpg',
-        fileName: 'photo.jpg',
-        mimeType: 'image/jpeg',
-        width: 0,
-        height: 0,
-        fileSize: 4,
-        createdAt: now,
-        updatedAt: now,
-      ),
-    );
-    await repository.saveAttachment(
-      MemoryAttachment(
-        id: 'attachment-1',
-        memoryId: 'memory-1',
-        localUri: 'media://document-1',
-        mimeType: 'application/pdf',
-        attachmentType: 'DOCUMENT',
-        createdAt: now,
-        syncStatus: 'LOCAL_ONLY',
-      ),
-    );
+  test(
+    'archive restore and deletion impact preserve lifecycle semantics',
+    () async {
+      final journey = await repository.createJourney(
+        title: 'Dolomiti',
+        destination: 'Cortina',
+        startDate: DateTime(2026, 7, 1),
+        endDate: DateTime(2026, 7, 2),
+      );
+      final now = DateTime.utc(2026, 7, 1);
+      await repository.saveMemory(
+        MemoryEntry(
+          id: 'memory-1',
+          journeyId: journey.id,
+          title: 'Passo',
+          journalText: '',
+          locationName: '',
+          date: now,
+          mood: Mood.calm,
+          tags: const [],
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await repository.savePhoto(
+        AlbumPhotoEntry(
+          id: 'photo-1',
+          journeyId: journey.id,
+          localUri: 'media://photo-1',
+          thumbnailUri: 'media://photo-1',
+          originalUri: '/tmp/photo.jpg',
+          fileName: 'photo.jpg',
+          mimeType: 'image/jpeg',
+          width: 0,
+          height: 0,
+          fileSize: 4,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await repository.saveAttachment(
+        MemoryAttachment(
+          id: 'attachment-1',
+          memoryId: 'memory-1',
+          localUri: 'media://document-1',
+          mimeType: 'application/pdf',
+          attachmentType: 'DOCUMENT',
+          createdAt: now,
+          syncStatus: 'LOCAL_ONLY',
+        ),
+      );
 
-    final impact = await repository.getJourneyDeletionImpact(journey.id);
-    expect(impact.memoryCount, 1);
-    expect(impact.photoCount, 1);
-    expect(impact.attachmentCount, 1);
+      final impact = await repository.getJourneyDeletionImpact(journey.id);
+      expect(impact.memoryCount, 1);
+      expect(impact.photoCount, 1);
+      expect(impact.attachmentCount, 1);
 
-    await repository.setJourneyArchived(journey.id, true);
-    expect(await repository.watchJourneys().first, isEmpty);
-    expect(await repository.watchArchivedJourneys().first, hasLength(1));
+      await repository.setJourneyArchived(journey.id, true);
+      expect(await repository.watchJourneys().first, isEmpty);
+      expect(await repository.watchArchivedJourneys().first, hasLength(1));
 
-    await repository.setJourneyArchived(journey.id, false);
-    expect(await repository.watchJourneys().first, hasLength(1));
-    expect(await repository.watchArchivedJourneys().first, isEmpty);
-  });
+      await repository.setJourneyArchived(journey.id, false);
+      expect(await repository.watchJourneys().first, hasLength(1));
+      expect(await repository.watchArchivedJourneys().first, isEmpty);
+    },
+  );
 
   test('Memory can move between Journey and unassigned surface', () async {
     final journey = await repository.createJourney(
@@ -201,22 +204,13 @@ void main() {
       hasLength(1),
     );
 
-    await repository.setJourneyCoverPhoto(
-      journeyId: journey.id,
-      photoId: 'p2',
-    );
+    await repository.setJourneyCoverPhoto(journeyId: journey.id, photoId: 'p2');
     final album = await repository.watchAlbum(journey.id).first;
     expect(album.singleWhere((p) => p.id == 'p2').isCoverPhoto, isTrue);
     expect(album.singleWhere((p) => p.id == 'p1').isCoverPhoto, isFalse);
 
-    await repository.unlinkPhotoFromMemory(
-      memoryId: memory.id,
-      photoId: 'p1',
-    );
-    expect(
-      (await repository.watchMemory(memory.id).first)!.photos,
-      isEmpty,
-    );
+    await repository.unlinkPhotoFromMemory(memoryId: memory.id, photoId: 'p1');
+    expect((await repository.watchMemory(memory.id).first)!.photos, isEmpty);
   });
   for (final (size, maximum, allJourneys) in [
     (100, 3, false),
@@ -234,7 +228,7 @@ void main() {
         );
         await database.transaction(() async {
           for (var index = 0; index < size; index++) {
-            final date = now.add(Duration(minutes: index));
+            final date = now.add(Duration(days: index));
             await repository.saveMemory(
               _fixtureMemory(index, journey.id, date),
             );
@@ -293,7 +287,7 @@ void main() {
       );
       await repository.saveMemory(_fixtureMemory(1, journey.id, now));
       await repository.saveMemory(
-        _fixtureMemory(2, journey.id, now.add(const Duration(minutes: 1))),
+        _fixtureMemory(2, journey.id, now.add(const Duration(days: 1))),
       );
       final list = StreamIterator(repository.watchAllMemoriesWithPhotos());
       final single = StreamIterator(repository.watchMemory('m-1'));
@@ -352,7 +346,7 @@ void main() {
           .write(const AlbumPhotosCompanion(fileName: Value('updated.jpg')));
       await check(['p-2', 'p-1'], ['a-2', 'a-1']);
       expect(single.current!.photos.first.fileName, 'updated.jpg');
-    expect(list.current.last.photos.first.fileName, 'updated.jpg');
+      expect(list.current.last.photos.first.fileName, 'updated.jpg');
 
       await repository.unlinkPhotoFromMemory(memoryId: 'm-1', photoId: 'p-1');
       await check(['p-2'], ['a-2', 'a-1']);
