@@ -6,6 +6,7 @@ import '../../../core/picker/device_content_picker.dart';
 import '../../../core/runtime/wonderlog_services_scope.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../journeys/presentation/journey_detail_page.dart';
+import '../../memories/presentation/memories_page.dart';
 import '../../premium/domain/premium_gate.dart';
 import '../../premium/presentation/premium_page.dart';
 import '../application/capture_controller.dart';
@@ -86,6 +87,15 @@ final class _CapturePageState extends State<CapturePage> {
                       repository: repository,
                       journeyId: journeyId,
                     ),
+                  ),
+                );
+              },
+              onOpenMemories: () {
+                final repository = WonderlogServicesScope.of(context).repository;
+                Navigator.push<void>(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => MemoriesPage(repository: repository),
                   ),
                 );
               },
@@ -235,9 +245,9 @@ final class _CapturePageState extends State<CapturePage> {
               const SizedBox(height: WonderlogSpacing.medium),
               if (state is CaptureReady && state.preflightReason != null)
                 Text(capturePreflightMessage(strings, state.preflightReason!),style:TextStyle(color:Theme.of(context).colorScheme.error)),
-              if (!validation.valid && validation.message != null)
+              if (!validation.valid && validation.reason != null)
                 Text(
-                  validation.message!,
+                  captureValidationMessage(strings, validation.reason!),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                   ),
@@ -319,10 +329,12 @@ final class CaptureRecoveryPanel extends StatelessWidget {
     super.key,
     required this.draft,
     required this.onOpenJourney,
+    required this.onOpenMemories,
   });
 
   final CaptureDraft draft;
   final ValueChanged<String> onOpenJourney;
+  final VoidCallback onOpenMemories;
 
   @override
   Widget build(BuildContext context) {
@@ -346,6 +358,12 @@ final class CaptureRecoveryPanel extends StatelessWidget {
             onPressed: () => onOpenJourney(journeyId),
             icon: const Icon(Icons.route_outlined),
             label: Text(strings.captureOpenJourney),
+          )
+        else
+          OutlinedButton.icon(
+            onPressed: onOpenMemories,
+            icon: const Icon(Icons.auto_stories_outlined),
+            label: Text(strings.captureOpenMemories),
           ),
         if (text.isNotEmpty) ...[
           const SizedBox(height: WonderlogSpacing.medium),
@@ -397,6 +415,13 @@ final class CaptureResultPanel extends StatelessWidget {
     );
   }
 }
+
+String captureValidationMessage(AppLocalizations strings, CaptureValidationReason reason) =>
+    switch (reason) {
+      CaptureValidationReason.chooseJourney => strings.captureValidationChooseJourney,
+      CaptureValidationReason.addContent => strings.captureValidationAddContent,
+      CaptureValidationReason.chooseMemory => strings.captureValidationChooseMemory,
+    };
 
 String capturePreflightMessage(AppLocalizations strings, CapturePreflightReason reason) => switch (reason) {
   CapturePreflightReason.invalidDraft => strings.capturePreflightInvalidDraft,

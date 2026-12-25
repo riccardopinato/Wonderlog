@@ -157,6 +157,7 @@ final class _Harness {
     );
     final port = _TestTransportPort();
     final transferService = EcosystemTransferService(
+      localApp: EcosystemAppId.wonderlog,
       store: store,
       localTransport: port,
     );
