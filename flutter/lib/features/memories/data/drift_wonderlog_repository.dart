@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -97,7 +98,7 @@ final class DriftWonderlogRepository implements WonderlogRepository {
         (row) => OrderingTerm.asc(row.createdAt),
       ]);
 
-    return query.watch().asyncMap(_memoryBundles);
+    return _watchMemoryBundles(query);
   }
 
   @override
@@ -107,7 +108,7 @@ final class DriftWonderlogRepository implements WonderlogRepository {
         (row) => OrderingTerm.desc(row.date),
         (row) => OrderingTerm.desc(row.updatedAt),
       ]);
-    return query.watch().asyncMap(_memoryBundles);
+    return _watchMemoryBundles(query);
   }
 
   @override
@@ -150,33 +151,8 @@ final class DriftWonderlogRepository implements WonderlogRepository {
     final query = database.select(database.memories)
       ..where((row) => row.id.equals(memoryId));
 
-    return query.watchSingleOrNull().asyncMap((row) async {
-      if (row == null) return null;
-
-      final links = await (database.select(database.memoryPhotos)
-            ..where((link) => link.memoryId.equals(memoryId))
-            ..orderBy([(link) => OrderingTerm.asc(link.displayOrder)]))
-          .get();
-
-      final photos = <AlbumPhotoEntry>[];
-      for (final link in links) {
-        final photo = await (database.select(database.albumPhotos)
-              ..where((item) => item.id.equals(link.albumPhotoId)))
-            .getSingleOrNull();
-        if (photo != null) photos.add(_photo(photo));
-      }
-
-      final attachments = await (database.select(database.memoryAttachments)
-            ..where((item) => item.memoryId.equals(memoryId))
-            ..orderBy([(item) => OrderingTerm.asc(item.createdAt)]))
-          .get();
-
-      return MemoryWithPhotos(
-        memory: _memory(row),
-        photos: photos,
-        attachments: attachments.map(_attachment).toList(growable: false),
-      );
-    });
+    return _watchMemoryBundles(query)
+        .map((bundles) => bundles.isEmpty ? null : bundles.single);
   }
 
   @override
@@ -531,35 +507,85 @@ final class DriftWonderlogRepository implements WonderlogRepository {
     );
   }
 
-  Future<List<MemoryWithPhotos>> _memoryBundles(
-    List<db.Memory> rows,
-  ) async {
-    final result = <MemoryWithPhotos>[];
-    for (final row in rows) {
-      final links = await (database.select(database.memoryPhotos)
-            ..where((link) => link.memoryId.equals(row.id))
-            ..orderBy([(link) => OrderingTerm.asc(link.displayOrder)]))
-          .get();
-      final photos = <AlbumPhotoEntry>[];
-      for (final link in links) {
-        final photo = await (database.select(database.albumPhotos)
-              ..where((item) => item.id.equals(link.albumPhotoId)))
-            .getSingleOrNull();
-        if (photo != null) photos.add(_photo(photo));
+  Stream<List<MemoryWithPhotos>> _watchMemoryBundles(
+    SimpleSelectStatement<db.$MemoriesTable, db.Memory> query,
+  ) {
+    final dependencies = TableUpdateQuery.onAllTables([
+      database.memories,
+      database.memoryPhotos,
+      database.albumPhotos,
+      database.memoryAttachments,
+    ]);
+
+    // Subscribe before reading the initial snapshot. Child-table writes must
+    // refresh the result even when the memory row itself did not change.
+    return Stream<void>.multi((events) {
+      final subscription = database
+          .tableUpdates(dependencies)
+          .listen(
+            (_) => events.add(null),
+            onError: events.addError,
+            onDone: events.close,
+          );
+      events.onCancel = subscription.cancel;
+      events.add(null);
+    }).asyncMap(
+      (_) => database.transaction(() async {
+        final rows = await query.get();
+        return _memoryBundles(rows);
+      }),
+    );
+  }
+
+  Future<List<MemoryWithPhotos>> _memoryBundles(List<db.Memory> rows) async {
+    final photosByMemory = <String, List<AlbumPhotoEntry>>{};
+    final attachmentsByMemory = <String, List<MemoryAttachment>>{};
+    final memoryIds = rows.map((row) => row.id).toList(growable: false);
+    final links = database.memoryPhotos;
+    final photos = database.albumPhotos;
+    final attachments = database.memoryAttachments;
+
+    // SQLite builds may have a 999-bind limit. Chunk without changing the
+    // original parent order or creating a photo × attachment cross product.
+    const batchSize = 500;
+    for (var start = 0; start < memoryIds.length; start += batchSize) {
+      final end = start + batchSize < memoryIds.length
+          ? start + batchSize
+          : memoryIds.length;
+      final batch = memoryIds.sublist(start, end);
+      final linkedPhotos =
+          database.select(links).join([
+              innerJoin(photos, photos.id.equalsExp(links.albumPhotoId)),
+            ])
+            ..where(links.memoryId.isIn(batch))
+            ..orderBy([
+              OrderingTerm.asc(links.memoryId),
+              OrderingTerm.asc(links.displayOrder),
+            ]);
+      for (final linked in await linkedPhotos.get()) {
+        final memoryId = linked.readTable(links).memoryId;
+        (photosByMemory[memoryId] ??= []).add(_photo(linked.readTable(photos)));
       }
-      final attachments = await (database.select(database.memoryAttachments)
-            ..where((item) => item.memoryId.equals(row.id))
-            ..orderBy([(item) => OrderingTerm.asc(item.createdAt)]))
-          .get();
-      result.add(
+
+      final attachmentQuery = database.select(attachments)
+        ..where((row) => row.memoryId.isIn(batch))
+        ..orderBy([
+          (row) => OrderingTerm.asc(row.memoryId),
+          (row) => OrderingTerm.asc(row.createdAt),
+        ]);
+      for (final row in await attachmentQuery.get()) {
+        (attachmentsByMemory[row.memoryId] ??= []).add(_attachment(row));
+      }
+    }
+
+    return [
+      for (final row in rows)
         MemoryWithPhotos(
           memory: _memory(row),
-          photos: photos,
-          attachments: attachments.map(_attachment).toList(growable: false),
+          photos: photosByMemory[row.id] ?? const [],
+          attachments: attachmentsByMemory[row.id] ?? const [],
         ),
-      );
-    }
-    return result;
+    ];
   }
 
   Journey _journey(db.Trip row) => Journey(

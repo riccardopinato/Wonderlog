@@ -453,5 +453,9 @@
   "done": "Fertig",
   "onboardingHeadline": "Mach jede Reise zu einer lebendigen Erinnerung.",
   "onboardingDescription": "Speichere Fotos, Orte, Notizen und Emotionen von jedem Reiseziel.",
-  "onboardingStart": "Tagebuch starten"
+  "onboardingStart": "Tagebuch starten",
+  "onboardingLoadError": "Starteinstellungen konnten nicht gelesen werden.",
+  "onboardingSaveError": "Deine Auswahl konnte nicht gespeichert werden. Versuche es erneut.",
+  "onboardingRetry": "Erneut versuchen",
+  "captureUncertainError": "Einige Elemente wurden möglicherweise gespeichert. Prüfe das Ziel, bevor du es erneut versuchst."
 }
