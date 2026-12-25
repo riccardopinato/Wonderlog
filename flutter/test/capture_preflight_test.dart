@@ -211,7 +211,10 @@ void main() {
     expect(repo.writes,1);
   });
   testWidgets('Italian validation messages are shown in the capture form', (tester) async {
-    final controller = CaptureController(capture);
+    // Validation is presentation-only. Do not await real Drift I/O inside
+    // Flutter's fake-async widget zone; the integration tests above exercise it.
+    final repo = _ValidationCaptureRepository();
+    final controller = CaptureController(repo);
     addTearDown(controller.dispose);
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1;
@@ -223,20 +226,21 @@ void main() {
       locale: const Locale('it'),
       home: CapturePage(controller: controller, initialText: 'Nota'),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text('Scegli un viaggio.'), findsOneWidget);
     expect(find.text('Choose a Journey.'), findsNothing);
-    await controller.selectJourney(journeyId);
-    await tester.pumpAndSettle();
+    await controller.selectJourney('validation-trip');
+    await tester.pump();
     expect(find.text('Scegli un ricordo o creane uno nuovo.'), findsOneWidget);
     controller.removeIncomingItem((controller.state as CaptureReady).draft.items.single.id);
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text('Aggiungi qualcosa a questo ricordo.'), findsOneWidget);
     expect(find.text('Add something to this Memory.'), findsNothing);
     final save = tester.widget<FilledButton>(find.byWidgetPredicate(
       (widget) => widget is FilledButton,
     ));
     expect(save.onPressed, isNull);
+    expect(repo.writes, 0);
   });
   testWidgets('uncertain recovery without journey opens memories and retains draft', (tester) async {
     await tester.pumpWidget(MaterialApp(
@@ -298,6 +302,24 @@ void main() {
     expect(tester.widget<SelectableText>(selection).data, contains('My title'));
   });
 }
+class _ValidationCaptureRepository implements CaptureRepository {
+  int writes = 0;
+
+  @override
+  Future<List<CaptureJourneyOption>> getJourneys() async => const [
+    CaptureJourneyOption(id: 'validation-trip', title: 'Viaggio di prova'),
+  ];
+
+  @override
+  Future<List<CaptureMemoryOption>> getMemories(String journeyId) async => const [];
+
+  @override
+  Future<CaptureSaveResult> save(CaptureDraft draft) async {
+    writes++;
+    throw StateError('Validation test must not save');
+  }
+}
+
 class _UncertainRepo implements CaptureRepository {
   int writes=0;
   @override Future<List<CaptureJourneyOption>> getJourneys() async => const [];
