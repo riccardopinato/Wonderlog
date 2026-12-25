@@ -453,5 +453,9 @@
   "done": "Hecho",
   "onboardingHeadline": "Convierte cada viaje en un recuerdo vivo.",
   "onboardingDescription": "Guarda fotos, lugares, notas y emociones de cada destino.",
-  "onboardingStart": "Empieza tu diario"
+  "onboardingStart": "Empieza tu diario",
+  "onboardingLoadError": "No se pudieron leer los ajustes de inicio.",
+  "onboardingSaveError": "No se pudo guardar tu elección. Inténtalo de nuevo.",
+  "onboardingRetry": "Reintentar",
+  "captureUncertainError": "Es posible que se hayan guardado algunos elementos. Comprueba el destino antes de volver a intentarlo."
 }

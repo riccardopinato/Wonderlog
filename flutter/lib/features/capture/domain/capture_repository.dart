@@ -1,5 +1,9 @@
 import 'capture_models.dart';
 
+final class CapturePreflightFailure implements Exception {
+  const CapturePreflightFailure();
+}
+
 final class CaptureJourneyOption {
   const CaptureJourneyOption({
     required this.id,

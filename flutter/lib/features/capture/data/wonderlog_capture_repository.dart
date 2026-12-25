@@ -54,26 +54,56 @@ final class WonderlogCaptureRepository implements CaptureRepository {
 
   @override
   Future<CaptureSaveResult> save(CaptureDraft draft) async {
-    final validation = CaptureValidator.validate(draft);
-    if (!validation.valid) {
-      throw ArgumentError(validation.message ?? 'Invalid draft.');
+    final imageItems = draft.items
+        .where((item) => item.type == CaptureContentType.image)
+        .toList(growable: false);
+    final fileItems = draft.items
+        .where((item) => item.type == CaptureContentType.file)
+        .toList(growable: false);
+    late final String journeyId;
+    List<AlbumPhotoEntry> currentPhotos = const [];
+    var allowedPhotoCount = 0;
+    MemoryEntry? existingTarget;
+    // Only failures before any repository or media mutation can be retried
+    // safely with the same draft. Later outcomes may already have committed.
+    try {
+      final validation = CaptureValidator.validate(draft);
+      final id = draft.journeyId;
+      if (!validation.valid || id == null) throw const CapturePreflightFailure();
+      journeyId = id;
+      final journey = await repository.watchJourney(journeyId).first;
+      if (journey == null || journey.archived) throw const CapturePreflightFailure();
+      if ([...imageItems,...fileItems].any((item) => item.uri?.trim().isNotEmpty != true)) {
+        throw const CapturePreflightFailure();
+      }
+      if (draft.createNewMemory) {
+        final memoryCheck = await premiumAccessPolicy.canCreateMemory(journeyId: journeyId);
+        if (memoryCheck is PremiumLimitReached) throw const CapturePreflightFailure();
+      }
+      if (imageItems.isNotEmpty) {
+        currentPhotos = await repository.watchAlbum(journeyId).first;
+        final allowance = premiumAccessPolicy.photoImportAllowance(
+          currentCount: currentPhotos.length, selectedCount: imageItems.length,
+        );
+        allowedPhotoCount = allowance.allowedCount;
+        if (allowedPhotoCount == 0) throw const CapturePreflightFailure();
+      }
+      if (!draft.createNewMemory && draft.memoryId != null) {
+        final memories = await repository.watchMemories(journeyId).first;
+        for (final memory in memories) {
+          if (memory.id == draft.memoryId) { existingTarget = memory; break; }
+        }
+        if (existingTarget == null) throw const CapturePreflightFailure();
+      }
+      if (fileItems.isNotEmpty && !draft.createNewMemory && existingTarget == null) {
+        throw const CapturePreflightFailure();
+      }
+    } on Object {
+      throw const CapturePreflightFailure();
     }
-
-    final journeyId = draft.journeyId;
-    if (journeyId == null) {
-      throw ArgumentError('Journey is required.');
-    }
-
     var targetMemoryId = draft.memoryId;
 
     if (draft.createNewMemory) {
-      final memoryCheck = await premiumAccessPolicy.canCreateMemory(
-        journeyId: journeyId,
-      );
-      if (memoryCheck is PremiumLimitReached) {
-        throw StateError('Memory limit reached for free plan.');
-      }
-
       final newMemoryId = 'mem_' + _uuid.v4().replaceAll('-', '');
       final location = draft.location ?? _firstLocation(draft.items);
       final combinedText = _combinedText(draft);
@@ -100,15 +130,7 @@ final class WonderlogCaptureRepository implements CaptureRepository {
     } else if (targetMemoryId != null) {
       final incomingText = _combinedText(draft);
       if (incomingText.trim().isNotEmpty) {
-        final existing =
-            await repository.watchMemories(journeyId).first;
-        MemoryEntry? target;
-        for (final memory in existing) {
-          if (memory.id == targetMemoryId) {
-            target = memory;
-            break;
-          }
-        }
+        final target = existingTarget;
         if (target != null) {
           final appended = [
             target.journalText.trim(),
@@ -138,22 +160,10 @@ final class WonderlogCaptureRepository implements CaptureRepository {
       }
     }
 
-    final imageItems = draft.items
-        .where((item) => item.type == CaptureContentType.image)
-        .toList(growable: false);
     var importedPhotoCount = 0;
 
     if (imageItems.isNotEmpty) {
-      final currentPhotos = await repository.watchAlbum(journeyId).first;
-      final allowance = premiumAccessPolicy.photoImportAllowance(
-        currentCount: currentPhotos.length,
-        selectedCount: imageItems.length,
-      );
-      if (allowance.allowedCount == 0) {
-        throw StateError('Photo limit reached for current plan.');
-      }
-
-      for (final item in imageItems.take(allowance.allowedCount)) {
+      for (final item in imageItems.take(allowedPhotoCount)) {
         final imported = await mediaPort.importPhoto(
           journeyId: journeyId,
           item: item,
@@ -176,9 +186,6 @@ final class WonderlogCaptureRepository implements CaptureRepository {
     }
 
     var attachmentCount = 0;
-    final fileItems = draft.items
-        .where((item) => item.type == CaptureContentType.file)
-        .toList(growable: false);
 
     if (fileItems.isNotEmpty) {
       if (targetMemoryId == null) {

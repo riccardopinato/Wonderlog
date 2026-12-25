@@ -453,5 +453,9 @@
   "done": "Terminé",
   "onboardingHeadline": "Transformez chaque voyage en un souvenir vivant.",
   "onboardingDescription": "Enregistrez les photos, lieux, notes et émotions de chaque destination.",
-  "onboardingStart": "Commencer le journal"
+  "onboardingStart": "Commencer le journal",
+  "onboardingLoadError": "Impossible de lire les paramètres de démarrage.",
+  "onboardingSaveError": "Impossible d’enregistrer votre choix. Réessayez.",
+  "onboardingRetry": "Réessayer",
+  "captureUncertainError": "Certains éléments ont peut-être été enregistrés. Vérifiez la destination avant de réessayer."
 }
