@@ -264,8 +264,17 @@ void main() {
     expect(find.text('Salva'), findsNothing);
     await tester.tap(find.text('Apri i ricordi'));
     await tester.pumpAndSettle();
-    expect(find.text('Elenco ricordi verificabile'), findsOneWidget);
-    await tester.pageBack();
+    final destination = find.text('Elenco ricordi verificabile');
+    expect(destination, findsOneWidget);
+    // pageBack() searches the English Back tooltip before its Cupertino
+    // fallback, while this MaterialApp uses the Italian locale. Tap the
+    // actual, localized Material back control instead.
+    final back = find.byType(BackButton);
+    expect(back, findsOneWidget);
+    final backTooltip = MaterialLocalizations.of(tester.element(destination))
+        .backButtonTooltip;
+    expect(find.byTooltip(backTooltip), findsOneWidget);
+    await tester.tap(back);
     await tester.pumpAndSettle();
     expect(tester.widget<SelectableText>(find.byType(SelectableText)).data,
       contains('Bozza da conservare'));
