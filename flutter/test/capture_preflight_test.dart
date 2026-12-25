@@ -33,7 +33,7 @@ void main() {
 
   test('exhausted photo quota cannot leave a newly created memory', () async {
     final draft=CaptureDraft(items:const [text,image],journeyId:journeyId,createNewMemory:true,memoryTitle:'Draft');
-    await expectLater(capture.save(draft),throwsA(anything));
+    await expectLater(capture.save(draft),throwsA(isA<CapturePreflightFailure>()));
     expect(await repository.watchMemories(journeyId).first,isEmpty);
     expect(await repository.watchAlbum(journeyId).first,hasLength(SubscriptionConfig.freeAlbumPhotosPerJourney));
   });
@@ -41,17 +41,17 @@ void main() {
     final now=DateTime.utc(2026,1,1);
     await repository.saveMemory(MemoryEntry(id:'memory',journeyId:journeyId,title:'Original',journalText:'Original text',locationName:'',date:now,mood:Mood.calm,tags:const [],createdAt:now,updatedAt:now));
     final draft=CaptureDraft(items:const [text,image],journeyId:journeyId,memoryId:'memory');
-    await expectLater(capture.save(draft),throwsA(anything));
+    await expectLater(capture.save(draft),throwsA(isA<CapturePreflightFailure>()));
     expect((await repository.watchMemories(journeyId).first).single.journalText,'Original text');
   });
   test('missing file URI cannot create a memory', () async {
     final draft = CaptureDraft(items:const [CaptureIncomingItem(id:'missing',type:CaptureContentType.file)],journeyId:journeyId,createNewMemory:true,memoryTitle:'Draft');
-    await expectLater(capture.save(draft),throwsA(anything));
+    await expectLater(capture.save(draft),throwsA(isA<CapturePreflightFailure>()));
     expect(await repository.watchMemories(journeyId).first,isEmpty);
   });
   test('stale memory destination cannot falsely report success', () async {
     final draft=CaptureDraft(items:const [text],journeyId:journeyId,memoryId:'missing');
-    await expectLater(capture.save(draft),throwsA(anything));
+    await expectLater(capture.save(draft),throwsA(isA<CapturePreflightFailure>()));
     expect(await repository.watchMemories(journeyId).first,isEmpty);
   });
   test('preflight failure retains draft, valid correction commits exactly once', () async {
@@ -64,6 +64,7 @@ void main() {
     controller.setMemoryText('Personal note');
     await controller.save();
     final failed=controller.state as CaptureReady;
+    expect(failed.preflightFailed,isTrue);
     expect(failed.draft.memoryTitle,'Draft');
     expect(failed.draft.memoryText,'Personal note');
     expect(failed.draft.items,hasLength(2));
