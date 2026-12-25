@@ -459,5 +459,16 @@
   "onboardingRetry": "Reintentar",
   "captureUncertainError": "Es posible que se hayan guardado algunos elementos. Comprueba el destino antes de volver a intentarlo.",
   "captureOpenJourney": "Abrir viaje",
-  "captureRecoverDraft": "Recuperar borrador (solo lectura)"
+  "captureRecoverDraft": "Recuperar borrador (solo lectura)",
+  "captureCompletedWithOmissions": "Captura finalizada con elementos sin importar.",
+  "capturePhotoImportResult": "Fotos: {imported} importadas, {missing} sin importar.",
+  "captureDocumentImportResult": "Documentos: {imported} importados, {missing} sin importar.",
+  "capturePreflightInvalidDraft": "Comprueba el destino y el contenido del borrador.",
+  "capturePreflightJourneyUnavailable": "El viaje ya no está disponible. Elige otro viaje.",
+  "capturePreflightJourneyArchived": "Este viaje está archivado. Restáuralo o elige otro viaje.",
+  "capturePreflightMissingMedia": "Una foto o un documento no tiene una referencia de origen válida. Elimínalo y vuelve a seleccionarlo.",
+  "capturePreflightMemoryLimit": "Se ha alcanzado el límite de recuerdos. Elige uno existente o cambia de plan.",
+  "capturePreflightPhotoLimit": "No quedan plazas para fotos en este viaje. Elimina todas las fotos seleccionadas, elige otro viaje o cambia de plan.",
+  "capturePreflightMemoryUnavailable": "El recuerdo seleccionado ya no está disponible. Elige otro o crea uno nuevo.",
+  "capturePreflightReadUnavailable": "No se pudo comprobar el destino. Tu borrador sigue intacto; inténtalo de nuevo."
 }

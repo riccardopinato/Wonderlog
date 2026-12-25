@@ -10,6 +10,7 @@ import '../../premium/domain/premium_gate.dart';
 import '../../premium/presentation/premium_page.dart';
 import '../application/capture_controller.dart';
 import '../domain/capture_models.dart';
+import '../domain/capture_repository.dart';
 import '../domain/capture_validator.dart';
 
 final class CapturePage extends StatefulWidget {
@@ -65,23 +66,9 @@ final class _CapturePageState extends State<CapturePage> {
         if (state is CaptureSuccess) {
           return Scaffold(
             appBar: AppBar(title: Text(strings.captureTitle)),
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(WonderlogSpacing.large),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.check_circle_outline, size: 56),
-                    const SizedBox(height: WonderlogSpacing.medium),
-                    Text(strings.captureSaved),
-                    const SizedBox(height: WonderlogSpacing.medium),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(strings.done),
-                    ),
-                  ],
-                ),
-              ),
+            body: CaptureResultPanel(
+              result: state.result,
+              onDone: () => Navigator.pop(context),
             ),
           );
         }
@@ -207,7 +194,7 @@ final class _CapturePageState extends State<CapturePage> {
                   ),
                 ],
               ),
-              if (draft.items.length > 1) ...[
+              if (draft.items.length > 1 || draft.hasImages || draft.hasFiles) ...[
                 const SizedBox(height: WonderlogSpacing.small),
                 ...draft.items.map(
                   (item) => ListTile(
@@ -246,8 +233,8 @@ final class _CapturePageState extends State<CapturePage> {
                 onChanged: widget.controller.setMemoryText,
               ),
               const SizedBox(height: WonderlogSpacing.medium),
-              if (state is CaptureReady && state.preflightFailed)
-                Text(strings.captureError,style:TextStyle(color:Theme.of(context).colorScheme.error)),
+              if (state is CaptureReady && state.preflightReason != null)
+                Text(capturePreflightMessage(strings, state.preflightReason!),style:TextStyle(color:Theme.of(context).colorScheme.error)),
               if (!validation.valid && validation.message != null)
                 Text(
                   validation.message!,
@@ -305,17 +292,7 @@ final class _CapturePageState extends State<CapturePage> {
       );
       if (allowance.allowedCount <= 0) {
         upgradeRequired = true;
-      } else if (allowance.blockedCount > 0 && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context).albumPartialImport(
-                allowance.allowedCount,
-                allowance.blockedCount,
-              ),
-            ),
-          ),
-        );
+
       }
     }
 
@@ -389,3 +366,45 @@ final class CaptureRecoveryPanel extends StatelessWidget {
     );
   }
 }
+
+/// Reports observed import counts rather than a preflight quota prediction.
+final class CaptureResultPanel extends StatelessWidget {
+  const CaptureResultPanel({super.key, required this.result, required this.onDone});
+  final CaptureSaveResult result;
+  final VoidCallback onDone;
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final omissions = result.missingPhotoCount > 0 || result.missingAttachmentCount > 0;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(WonderlogSpacing.large),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(omissions ? Icons.info_outline : Icons.check_circle_outline, size: 56),
+            const SizedBox(height: WonderlogSpacing.medium),
+            Text(omissions ? strings.captureCompletedWithOmissions : strings.captureSaved),
+            if ((result.selectedPhotoCount ?? result.importedPhotoCount) > 0)
+              Text(strings.capturePhotoImportResult(result.importedPhotoCount, result.missingPhotoCount)),
+            if ((result.selectedAttachmentCount ?? result.attachmentCount) > 0)
+              Text(strings.captureDocumentImportResult(result.attachmentCount, result.missingAttachmentCount)),
+            const SizedBox(height: WonderlogSpacing.medium),
+            FilledButton(onPressed: onDone, child: Text(strings.done)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String capturePreflightMessage(AppLocalizations strings, CapturePreflightReason reason) => switch (reason) {
+  CapturePreflightReason.invalidDraft => strings.capturePreflightInvalidDraft,
+  CapturePreflightReason.journeyUnavailable => strings.capturePreflightJourneyUnavailable,
+  CapturePreflightReason.journeyArchived => strings.capturePreflightJourneyArchived,
+  CapturePreflightReason.missingMediaUri => strings.capturePreflightMissingMedia,
+  CapturePreflightReason.memoryLimit => strings.capturePreflightMemoryLimit,
+  CapturePreflightReason.photoLimit => strings.capturePreflightPhotoLimit,
+  CapturePreflightReason.memoryUnavailable => strings.capturePreflightMemoryUnavailable,
+  CapturePreflightReason.readUnavailable => strings.capturePreflightReadUnavailable,
+};

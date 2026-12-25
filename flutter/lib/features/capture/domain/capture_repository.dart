@@ -1,7 +1,19 @@
 import 'capture_models.dart';
 
+enum CapturePreflightReason {
+  invalidDraft,
+  journeyUnavailable,
+  journeyArchived,
+  missingMediaUri,
+  memoryLimit,
+  photoLimit,
+  memoryUnavailable,
+  readUnavailable,
+}
+
 final class CapturePreflightFailure implements Exception {
-  const CapturePreflightFailure();
+  const CapturePreflightFailure([this.reason = CapturePreflightReason.readUnavailable]);
+  final CapturePreflightReason reason;
 }
 
 final class CaptureJourneyOption {
@@ -34,12 +46,18 @@ final class CaptureSaveResult {
     required this.memoryId,
     required this.importedPhotoCount,
     required this.attachmentCount,
+    this.selectedPhotoCount,
+    this.selectedAttachmentCount,
   });
 
   final String? journeyId;
   final String? memoryId;
   final int importedPhotoCount;
   final int attachmentCount;
+  final int? selectedPhotoCount;
+  final int? selectedAttachmentCount;
+  int get missingPhotoCount => (selectedPhotoCount ?? importedPhotoCount) - importedPhotoCount;
+  int get missingAttachmentCount => (selectedAttachmentCount ?? attachmentCount) - attachmentCount;
 }
 
 abstract interface class CaptureRepository {

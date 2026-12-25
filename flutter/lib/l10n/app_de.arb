@@ -459,5 +459,16 @@
   "onboardingRetry": "Erneut versuchen",
   "captureUncertainError": "Einige Elemente wurden möglicherweise gespeichert. Prüfe das Ziel, bevor du es erneut versuchst.",
   "captureOpenJourney": "Reise öffnen",
-  "captureRecoverDraft": "Entwurf wiederherstellen (nur lesen)"
+  "captureRecoverDraft": "Entwurf wiederherstellen (nur lesen)",
+  "captureCompletedWithOmissions": "Erfassung beendet; einige Elemente wurden nicht importiert.",
+  "capturePhotoImportResult": "Fotos: {imported} importiert, {missing} nicht importiert.",
+  "captureDocumentImportResult": "Dokumente: {imported} importiert, {missing} nicht importiert.",
+  "capturePreflightInvalidDraft": "Überprüfe das Ziel und den Inhalt des Entwurfs.",
+  "capturePreflightJourneyUnavailable": "Die Reise ist nicht mehr verfügbar. Wähle eine andere Reise.",
+  "capturePreflightJourneyArchived": "Diese Reise ist archiviert. Stelle sie wieder her oder wähle eine andere.",
+  "capturePreflightMissingMedia": "Ein Foto oder Dokument hat keinen verwendbaren Quellenverweis. Entferne es und wähle es erneut aus.",
+  "capturePreflightMemoryLimit": "Das Erinnerungslimit ist erreicht. Wähle eine vorhandene Erinnerung oder ändere deinen Tarif.",
+  "capturePreflightPhotoLimit": "Für diese Reise sind keine Fotoplätze mehr frei. Entferne alle ausgewählten Fotos, wähle eine andere Reise oder ändere deinen Tarif.",
+  "capturePreflightMemoryUnavailable": "Die gewählte Erinnerung ist nicht mehr verfügbar. Wähle eine andere oder erstelle eine neue.",
+  "capturePreflightReadUnavailable": "Das Ziel konnte nicht geprüft werden. Dein Entwurf ist unverändert; versuche es erneut."
 }

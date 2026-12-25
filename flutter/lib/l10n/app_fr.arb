@@ -459,5 +459,16 @@
   "onboardingRetry": "Réessayer",
   "captureUncertainError": "Certains éléments ont peut-être été enregistrés. Vérifiez la destination avant de réessayer.",
   "captureOpenJourney": "Ouvrir le voyage",
-  "captureRecoverDraft": "Récupérer le brouillon (lecture seule)"
+  "captureRecoverDraft": "Récupérer le brouillon (lecture seule)",
+  "captureCompletedWithOmissions": "Capture terminée avec des éléments non importés.",
+  "capturePhotoImportResult": "Photos : {imported} importées, {missing} non importées.",
+  "captureDocumentImportResult": "Documents : {imported} importés, {missing} non importés.",
+  "capturePreflightInvalidDraft": "Vérifiez la destination et le contenu du brouillon.",
+  "capturePreflightJourneyUnavailable": "Le voyage n’est plus disponible. Choisissez un autre voyage.",
+  "capturePreflightJourneyArchived": "Ce voyage est archivé. Restaurez-le ou choisissez un autre voyage.",
+  "capturePreflightMissingMedia": "Une photo ou un document n’a pas de référence source utilisable. Retirez-le et sélectionnez-le à nouveau.",
+  "capturePreflightMemoryLimit": "La limite de souvenirs est atteinte. Choisissez un souvenir existant ou changez d’offre.",
+  "capturePreflightPhotoLimit": "Il ne reste plus de places pour les photos dans ce voyage. Retirez toutes les photos sélectionnées, choisissez un autre voyage ou changez d’offre.",
+  "capturePreflightMemoryUnavailable": "Le souvenir sélectionné n’est plus disponible. Choisissez-en un autre ou créez-en un nouveau.",
+  "capturePreflightReadUnavailable": "Impossible de vérifier la destination. Votre brouillon est intact ; réessayez."
 }

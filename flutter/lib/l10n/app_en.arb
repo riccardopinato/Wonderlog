@@ -459,5 +459,36 @@
   "onboardingRetry": "Try again",
   "captureUncertainError": "Some items may have been saved. Check your destination before trying again.",
   "captureOpenJourney": "Open journey",
-  "captureRecoverDraft": "Recover draft (read-only)"
+  "captureRecoverDraft": "Recover draft (read-only)",
+  "captureCompletedWithOmissions": "Capture finished with items not imported.",
+  "capturePhotoImportResult": "Photos: {imported} imported, {missing} not imported.",
+  "captureDocumentImportResult": "Documents: {imported} imported, {missing} not imported.",
+  "@capturePhotoImportResult": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "@captureDocumentImportResult": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "capturePreflightInvalidDraft": "Check the destination and draft contents.",
+  "capturePreflightJourneyUnavailable": "The journey is no longer available. Choose another journey.",
+  "capturePreflightJourneyArchived": "This journey is archived. Restore it or choose another journey.",
+  "capturePreflightMissingMedia": "A photo or document has no usable source reference. Remove it and select it again.",
+  "capturePreflightMemoryLimit": "The memory limit is reached. Choose an existing memory or change plan.",
+  "capturePreflightPhotoLimit": "No photo slots remain in this journey. Remove all selected photos, choose another journey or change plan.",
+  "capturePreflightMemoryUnavailable": "The selected memory is no longer available. Choose another or create a new one.",
+  "capturePreflightReadUnavailable": "The destination could not be checked. Your draft is intact; try again."
 }
