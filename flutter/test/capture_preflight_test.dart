@@ -210,6 +210,62 @@ void main() {
     await controller.save();
     expect(repo.writes,1);
   });
+  testWidgets('Italian validation messages are shown in the capture form', (tester) async {
+    final controller = CaptureController(capture);
+    addTearDown(controller.dispose);
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('it'),
+      home: CapturePage(controller: controller, initialText: 'Nota'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Scegli un viaggio.'), findsOneWidget);
+    expect(find.text('Choose a Journey.'), findsNothing);
+    await controller.selectJourney(journeyId);
+    await tester.pumpAndSettle();
+    expect(find.text('Scegli un ricordo o creane uno nuovo.'), findsOneWidget);
+    controller.removeIncomingItem((controller.state as CaptureReady).draft.items.single.id);
+    await tester.pumpAndSettle();
+    expect(find.text('Aggiungi qualcosa a questo ricordo.'), findsOneWidget);
+    expect(find.text('Add something to this Memory.'), findsNothing);
+    final save = tester.widget<FilledButton>(find.byWidgetPredicate(
+      (widget) => widget is FilledButton,
+    ));
+    expect(save.onPressed, isNull);
+  });
+  testWidgets('uncertain recovery without journey opens memories and retains draft', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('it'),
+      home: Builder(builder: (context) => Scaffold(
+        body: CaptureRecoveryPanel(
+          draft: const CaptureDraft(memoryText: 'Bozza da conservare', items: []),
+          onOpenJourney: (_) => fail('No journey should be opened'),
+          onOpenMemories: () => Navigator.push<void>(context,
+            MaterialPageRoute<void>(builder: (_) => Scaffold(
+              appBar: AppBar(), body: const Text('Elenco ricordi verificabile'),
+            )),
+          ),
+        ),
+      )),
+    ));
+    expect(find.text('Apri il viaggio'), findsNothing);
+    expect(find.text('Apri i ricordi'), findsOneWidget);
+    expect(find.text('Salva'), findsNothing);
+    await tester.tap(find.text('Apri i ricordi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Elenco ricordi verificabile'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(tester.widget<SelectableText>(find.byType(SelectableText)).data,
+      contains('Bozza da conservare'));
+  });
   testWidgets('uncertain recovery preserves text after visiting destination', (tester) async {
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -221,6 +277,7 @@ void main() {
             memoryText: 'My draft', items: [
               CaptureIncomingItem(id: 'link', type: CaptureContentType.link, uri: 'https://example.test'),
             ]),
+          onOpenMemories: () => fail('Unexpected memory library navigation'),
           onOpenJourney: (id) => Navigator.push<void>(context,
             MaterialPageRoute<void>(builder: (_) => Scaffold(
               appBar: AppBar(), body: Text('destination $id'),
