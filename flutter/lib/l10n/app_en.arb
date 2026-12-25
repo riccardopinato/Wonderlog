@@ -453,5 +453,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "onboardingLoadError": "Could not read the startup settings.",
+  "onboardingSaveError": "Could not save your choice. Try again.",
+  "onboardingRetry": "Try again",
+  "captureUncertainError": "Some items may have been saved. Check your destination before trying again."
 }
