@@ -12,6 +12,11 @@ abstract final class CaptureValidator {
       return const CaptureValidationResult(false, 'Choose a Journey.');
     }
 
+    if (draft.items.isEmpty && !draft.createNewMemory &&
+        (draft.memoryId == null || draft.memoryText.trim().isEmpty)) {
+      return const CaptureValidationResult(false, 'Add something to this Memory.');
+    }
+
     final needsMemory = draft.items.any(
       (item) =>
           item.type == CaptureContentType.text ||

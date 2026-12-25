@@ -12,9 +12,10 @@ final class CaptureIdle extends CaptureUiState {
 }
 
 final class CaptureReady extends CaptureUiState {
-  const CaptureReady(this.draft, {this.preflightFailed = false});
+  const CaptureReady(this.draft, {this.preflightReason});
   final CaptureDraft draft;
-  final bool preflightFailed;
+  final CapturePreflightReason? preflightReason;
+  bool get preflightFailed => preflightReason != null;
 }
 
 final class CaptureSaving extends CaptureUiState {
@@ -168,8 +169,8 @@ final class CaptureController extends ChangeNotifier {
     try {
       final result = await repository.save(current.draft);
       _state = CaptureSuccess(result);
-    } on CapturePreflightFailure {
-      _state = CaptureReady(current.draft,preflightFailed:true);
+    } on CapturePreflightFailure catch (failure) {
+      _state = CaptureReady(current.draft, preflightReason: failure.reason);
     } catch (error) {
       _state = CaptureError(error.toString(), current.draft);
     }

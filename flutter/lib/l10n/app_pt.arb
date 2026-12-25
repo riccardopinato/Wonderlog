@@ -459,5 +459,16 @@
   "onboardingRetry": "Tentar novamente",
   "captureUncertainError": "Alguns itens podem ter sido guardados. Verifique o destino antes de tentar novamente.",
   "captureOpenJourney": "Abrir viagem",
-  "captureRecoverDraft": "Recuperar rascunho (somente leitura)"
+  "captureRecoverDraft": "Recuperar rascunho (somente leitura)",
+  "captureCompletedWithOmissions": "Captura concluída com itens não importados.",
+  "capturePhotoImportResult": "Fotos: {imported} importadas, {missing} não importadas.",
+  "captureDocumentImportResult": "Documentos: {imported} importados, {missing} não importados.",
+  "capturePreflightInvalidDraft": "Verifique o destino e o conteúdo do rascunho.",
+  "capturePreflightJourneyUnavailable": "A viagem não está mais disponível. Escolha outra viagem.",
+  "capturePreflightJourneyArchived": "Esta viagem está arquivada. Restaure-a ou escolha outra viagem.",
+  "capturePreflightMissingMedia": "Uma foto ou documento não tem uma referência de origem válida. Remova-o e selecione-o novamente.",
+  "capturePreflightMemoryLimit": "O limite de memórias foi atingido. Escolha uma memória existente ou mude de plano.",
+  "capturePreflightPhotoLimit": "Não há mais espaço para fotos nesta viagem. Remova todas as fotos selecionadas, escolha outra viagem ou mude de plano.",
+  "capturePreflightMemoryUnavailable": "A memória selecionada não está mais disponível. Escolha outra ou crie uma nova.",
+  "capturePreflightReadUnavailable": "Não foi possível verificar o destino. Seu rascunho está intacto; tente novamente."
 }
