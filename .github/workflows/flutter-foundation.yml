@@ -174,7 +174,7 @@ jobs:
             echo "variant=release"
             echo "packageId=com.aistudio.wanderlogmemories.pqrzmx"
             echo "workflowRun=${GITHUB_RUN_ID}"
-            echo "distributionChannel=GitHub Actions verification artifacts"
+            echo "distributionChannel=NONE_CI_EVIDENCE_ONLY"
             echo "validationLevel=ARTIFACT_BUILT"
             echo "signingMode=CI_DEBUG_KEY_NOT_FOR_STORE"
           } > build/foundation-artifacts/RELEASE_EVIDENCE.txt
@@ -184,13 +184,11 @@ jobs:
           du -h *.apk *.aab > SIZES_ANDROID.txt
           du -h wonderlog-web.tar.gz > SIZES_WEB.txt
 
-      - name: Upload Android verification artifacts
+      - name: Upload Android verification evidence only
         uses: actions/upload-artifact@v4
         with:
-          name: wonderlog-flutter-foundation-android
+          name: wonderlog-flutter-foundation-android-evidence
           path: |
-            flutter/build/foundation-artifacts/*.apk
-            flutter/build/foundation-artifacts/*.aab
             flutter/build/foundation-artifacts/SHA256SUMS_ANDROID.txt
             flutter/build/foundation-artifacts/SIZES_ANDROID.txt
             flutter/build/foundation-artifacts/RELEASE_EVIDENCE.txt
