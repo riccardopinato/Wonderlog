@@ -453,5 +453,9 @@
   "done": "Fatto",
   "onboardingHeadline": "Trasforma ogni viaggio in un ricordo vivo.",
   "onboardingDescription": "Salva foto, luoghi, note ed emozioni di ogni destinazione.",
-  "onboardingStart": "Inizia il diario"
+  "onboardingStart": "Inizia il diario",
+  "onboardingLoadError": "Impossibile leggere le impostazioni di avvio.",
+  "onboardingSaveError": "Impossibile salvare la tua scelta. Riprova.",
+  "onboardingRetry": "Riprova",
+  "captureUncertainError": "Alcuni elementi potrebbero essere stati salvati. Controlla la destinazione prima di riprovare."
 }

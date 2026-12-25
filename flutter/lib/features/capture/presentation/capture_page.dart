@@ -90,7 +90,7 @@ final class _CapturePageState extends State<CapturePage> {
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(WonderlogSpacing.large),
-                child: Text(strings.captureError),
+                child: Text(strings.captureUncertainError),
               ),
             ),
           );
@@ -236,6 +236,8 @@ final class _CapturePageState extends State<CapturePage> {
                 onChanged: widget.controller.setMemoryText,
               ),
               const SizedBox(height: WonderlogSpacing.medium),
+              if (state is CaptureReady && state.preflightFailed)
+                Text(strings.captureError,style:TextStyle(color:Theme.of(context).colorScheme.error)),
               if (!validation.valid && validation.message != null)
                 Text(
                   validation.message!,

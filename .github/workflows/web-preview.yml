@@ -2,6 +2,11 @@ name: Wonderlog Stable Web Preview
 
 on:
   workflow_dispatch:
+    inputs:
+      deploy_pages:
+        description: Publish the verified build to GitHub Pages (main only)
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -11,8 +16,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: wonderlog-pages
@@ -20,6 +23,8 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -90,18 +95,18 @@ jobs:
           npm install --prefix /tmp/wonderlog-web-smoke --no-audit --no-fund --no-package-lock --no-save playwright-core@1.57.0
           NODE_PATH=/tmp/wonderlog-web-smoke/node_modules node tool/web_boot_smoke.cjs
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
       - name: Upload Pages artifact
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy_pages
         uses: actions/upload-pages-artifact@v4
         with:
           path: flutter/build/web
 
   deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy_pages
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
