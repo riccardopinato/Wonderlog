@@ -457,5 +457,7 @@
   "onboardingLoadError": "Não foi possível ler as definições de arranque.",
   "onboardingSaveError": "Não foi possível guardar a sua escolha. Tente novamente.",
   "onboardingRetry": "Tentar novamente",
-  "captureUncertainError": "Alguns itens podem ter sido guardados. Verifique o destino antes de tentar novamente."
+  "captureUncertainError": "Alguns itens podem ter sido guardados. Verifique o destino antes de tentar novamente.",
+  "captureOpenJourney": "Abrir viagem",
+  "captureRecoverDraft": "Recuperar rascunho (somente leitura)"
 }

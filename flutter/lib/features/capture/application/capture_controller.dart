@@ -28,8 +28,9 @@ final class CaptureSuccess extends CaptureUiState {
 }
 
 final class CaptureError extends CaptureUiState {
-  const CaptureError(this.message);
+  const CaptureError(this.message, this.draft);
   final String message;
+  final CaptureDraft draft;
 }
 
 final class CaptureController extends ChangeNotifier {
@@ -170,7 +171,7 @@ final class CaptureController extends ChangeNotifier {
     } on CapturePreflightFailure {
       _state = CaptureReady(current.draft,preflightFailed:true);
     } catch (error) {
-      _state = CaptureError(error.toString());
+      _state = CaptureError(error.toString(), current.draft);
     }
     notifyListeners();
   }

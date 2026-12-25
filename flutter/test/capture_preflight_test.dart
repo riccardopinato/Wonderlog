@@ -1,11 +1,14 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
 import 'package:wonderlog/core/database/wonderlog_database.dart' hide MemoryAttachment;
 import 'package:wonderlog/features/capture/application/capture_controller.dart';
 import 'package:wonderlog/features/capture/data/wonderlog_capture_repository.dart';
 import 'package:wonderlog/features/capture/domain/capture_media_port.dart';
 import 'package:wonderlog/features/capture/domain/capture_models.dart';
 import 'package:wonderlog/features/capture/domain/capture_repository.dart';
+import 'package:wonderlog/features/capture/presentation/capture_page.dart';
+import 'package:wonderlog/l10n/app_localizations.dart';
 import 'package:wonderlog/features/memories/data/drift_wonderlog_repository.dart';
 import 'package:wonderlog/features/memories/domain/memory_models.dart';
 import 'package:wonderlog/features/premium/application/premium_access_policy.dart';
@@ -82,10 +85,49 @@ void main() {
     final controller=CaptureController(repo);
     addTearDown(controller.dispose);
     await controller.setIncomingItems(const [text]);
+    await controller.selectJourney('trip');
+    controller.setCreateNewMemory(true);
+    controller.setMemoryTitle('Recoverable title');
+    controller.setMemoryText('Recoverable note');
+    final draft = (controller.state as CaptureReady).draft;
     await controller.save();
-    expect(controller.state,isA<CaptureError>());
+    final failed = controller.state as CaptureError;
+    expect(failed.draft, same(draft));
+    expect(failed.draft.journeyId, 'trip');
+    expect(failed.draft.memoryText, 'Recoverable note');
+    await controller.save();
     await controller.save();
     expect(repo.writes,1);
+  });
+  testWidgets('uncertain recovery preserves text after visiting destination', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('en'),
+      home: Builder(builder: (context) => Scaffold(
+        body: CaptureRecoveryPanel(
+          draft: const CaptureDraft(journeyId: 'trip', memoryTitle: 'My title',
+            memoryText: 'My draft', items: [
+              CaptureIncomingItem(id: 'link', type: CaptureContentType.link, uri: 'https://example.test'),
+            ]),
+          onOpenJourney: (id) => Navigator.push<void>(context,
+            MaterialPageRoute<void>(builder: (_) => Scaffold(
+              appBar: AppBar(), body: Text('destination $id'),
+            )),
+          ),
+        ),
+      )),
+    ));
+    final selection = find.byType(SelectableText);
+    expect(tester.widget<SelectableText>(selection).data, contains('My draft'));
+    expect(tester.widget<SelectableText>(selection).data, contains('https://example.test'));
+    expect(find.text('Save'), findsNothing);
+    await tester.tap(find.text('Open journey'));
+    await tester.pumpAndSettle();
+    expect(find.text('destination trip'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(tester.widget<SelectableText>(selection).data, contains('My title'));
   });
 }
 class _UncertainRepo implements CaptureRepository {

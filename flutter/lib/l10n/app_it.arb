@@ -457,5 +457,7 @@
   "onboardingLoadError": "Impossibile leggere le impostazioni di avvio.",
   "onboardingSaveError": "Impossibile salvare la tua scelta. Riprova.",
   "onboardingRetry": "Riprova",
-  "captureUncertainError": "Alcuni elementi potrebbero essere stati salvati. Controlla la destinazione prima di riprovare."
+  "captureUncertainError": "Alcuni elementi potrebbero essere stati salvati. Controlla la destinazione prima di riprovare.",
+  "captureOpenJourney": "Apri il viaggio",
+  "captureRecoverDraft": "Recupera la bozza (sola lettura)"
 }

@@ -457,5 +457,7 @@
   "onboardingLoadError": "Impossible de lire les paramètres de démarrage.",
   "onboardingSaveError": "Impossible d’enregistrer votre choix. Réessayez.",
   "onboardingRetry": "Réessayer",
-  "captureUncertainError": "Certains éléments ont peut-être été enregistrés. Vérifiez la destination avant de réessayer."
+  "captureUncertainError": "Certains éléments ont peut-être été enregistrés. Vérifiez la destination avant de réessayer.",
+  "captureOpenJourney": "Ouvrir le voyage",
+  "captureRecoverDraft": "Récupérer le brouillon (lecture seule)"
 }
