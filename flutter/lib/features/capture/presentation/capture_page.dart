@@ -5,6 +5,7 @@ import '../../../app/theme/wonderlog_tokens.dart';
 import '../../../core/picker/device_content_picker.dart';
 import '../../../core/runtime/wonderlog_services_scope.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../journeys/presentation/journey_detail_page.dart';
 import '../../premium/domain/premium_gate.dart';
 import '../../premium/presentation/premium_page.dart';
 import '../application/capture_controller.dart';
@@ -87,11 +88,20 @@ final class _CapturePageState extends State<CapturePage> {
         if (state is CaptureError) {
           return Scaffold(
             appBar: AppBar(title: Text(strings.captureTitle)),
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(WonderlogSpacing.large),
-                child: Text(strings.captureUncertainError),
-              ),
+            body: CaptureRecoveryPanel(
+              draft: state.draft,
+              onOpenJourney: (journeyId) {
+                final repository = WonderlogServicesScope.of(context).repository;
+                Navigator.push<void>(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => JourneyDetailPage(
+                      repository: repository,
+                      journeyId: journeyId,
+                    ),
+                  ),
+                );
+              },
             ),
           );
         }
@@ -323,5 +333,59 @@ final class _CapturePageState extends State<CapturePage> {
     }
 
     await widget.controller.save();
+  }
+}
+
+/// Keeps the unsafely retryable draft available without another mutation.
+final class CaptureRecoveryPanel extends StatelessWidget {
+  const CaptureRecoveryPanel({
+    super.key,
+    required this.draft,
+    required this.onOpenJourney,
+  });
+
+  final CaptureDraft draft;
+  final ValueChanged<String> onOpenJourney;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final text = <String>[
+      draft.memoryTitle,
+      draft.memoryText,
+      ...draft.items
+          .where((item) => item.type == CaptureContentType.text ||
+              item.type == CaptureContentType.link)
+          .map((item) => item.text ?? item.uri ?? ''),
+    ].where((value) => value.trim().isNotEmpty).join('\n\n');
+    final journeyId = draft.journeyId;
+    return ListView(
+      padding: const EdgeInsets.all(WonderlogSpacing.large),
+      children: [
+        Text(strings.captureUncertainError),
+        const SizedBox(height: WonderlogSpacing.medium),
+        if (journeyId != null)
+          OutlinedButton.icon(
+            onPressed: () => onOpenJourney(journeyId),
+            icon: const Icon(Icons.route_outlined),
+            label: Text(strings.captureOpenJourney),
+          ),
+        if (text.isNotEmpty) ...[
+          const SizedBox(height: WonderlogSpacing.medium),
+          Text(strings.captureRecoverDraft, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: WonderlogSpacing.small),
+          SelectableText(text),
+        ],
+        ...draft.items
+            .where((item) => item.type == CaptureContentType.image ||
+                item.type == CaptureContentType.file)
+            .map((item) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(item.type == CaptureContentType.image
+                      ? Icons.photo_outlined : Icons.description_outlined),
+                  title: Text(item.title ?? strings.captureItem),
+                )),
+      ],
+    );
   }
 }

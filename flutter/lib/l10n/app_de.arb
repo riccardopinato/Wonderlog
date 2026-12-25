@@ -457,5 +457,7 @@
   "onboardingLoadError": "Starteinstellungen konnten nicht gelesen werden.",
   "onboardingSaveError": "Deine Auswahl konnte nicht gespeichert werden. Versuche es erneut.",
   "onboardingRetry": "Erneut versuchen",
-  "captureUncertainError": "Einige Elemente wurden möglicherweise gespeichert. Prüfe das Ziel, bevor du es erneut versuchst."
+  "captureUncertainError": "Einige Elemente wurden möglicherweise gespeichert. Prüfe das Ziel, bevor du es erneut versuchst.",
+  "captureOpenJourney": "Reise öffnen",
+  "captureRecoverDraft": "Entwurf wiederherstellen (nur lesen)"
 }
