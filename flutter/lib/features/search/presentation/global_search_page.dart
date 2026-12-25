@@ -25,6 +25,27 @@ final class _GlobalSearchPageState extends State<GlobalSearchPage> {
   final _controller = TextEditingController();
   String _query = '';
   bool _includeRelatedTerms = false;
+  late Stream<List<Journey>> _journeys;
+  late Stream<List<MemoryEntry>> _memories;
+
+  @override
+  void initState() {
+    super.initState();
+    _bindSearchStreams();
+  }
+
+  @override
+  void didUpdateWidget(covariant GlobalSearchPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.repository, widget.repository)) {
+      _bindSearchStreams();
+    }
+  }
+
+  void _bindSearchStreams() {
+    _journeys = widget.repository.watchJourneys();
+    _memories = widget.repository.watchAllMemories();
+  }
 
   @override
   void dispose() {
@@ -77,10 +98,11 @@ final class _GlobalSearchPageState extends State<GlobalSearchPage> {
           ),
           Expanded(
             child: StreamBuilder<List<Journey>>(
-              stream: widget.repository.watchJourneys(),
+              key: ObjectKey(widget.repository),
+              stream: _journeys,
               builder: (context, journeySnapshot) {
                 return StreamBuilder<List<MemoryEntry>>(
-                  stream: widget.repository.watchAllMemories(),
+                  stream: _memories,
                   builder: (context, memorySnapshot) {
                     if (!journeySnapshot.hasData || !memorySnapshot.hasData) {
                       return const Center(child: CircularProgressIndicator());
