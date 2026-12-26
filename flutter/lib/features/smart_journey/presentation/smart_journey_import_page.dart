@@ -15,11 +15,13 @@ final class SmartJourneyImportPage extends StatefulWidget {
     required this.integration,
     required this.locationRepository,
     this.picker = const DeviceContentPicker(),
+    this.pickPhotos,
   });
 
   final SmartJourneyIntegrationRepository integration;
   final LocationRepository locationRepository;
   final DeviceContentPicker picker;
+  final Future<List<SmartJourneySourcePhoto>> Function()? pickPhotos;
 
   @override
   State<SmartJourneyImportPage> createState() => _SmartJourneyImportPageState();
@@ -157,15 +159,18 @@ final class _SmartJourneyImportPageState extends State<SmartJourneyImportPage> {
   }
 
   Future<void> _pickAndAnalyse() async {
+    if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
-      _draft = null;
-      _allowance = null;
+      // Retain the reviewed draft until its replacement is fully ready.
+      _progress = null;
     });
 
     try {
-      final photos = await widget.picker.pickSmartJourneyPhotos();
+      final photos = await (widget.pickPhotos ??
+          widget.picker.pickSmartJourneyPhotos)();
+      if (!mounted) return;
       if (photos.isEmpty) {
         setState(() => _busy = false);
         return;
@@ -173,6 +178,7 @@ final class _SmartJourneyImportPageState extends State<SmartJourneyImportPage> {
 
       final draft = await widget.integration.analysePhotos(
         photos: photos,
+        persistDraft: false,
         resolvePlace: (latitude, longitude) async {
           final place = await widget.locationRepository.reverseGeocode(
             latitude,
@@ -188,6 +194,7 @@ final class _SmartJourneyImportPageState extends State<SmartJourneyImportPage> {
           await widget.integration.evaluateCreationAllowance(draft);
 
       if (!mounted) return;
+      widget.integration.updateDraft(draft);
       setState(() {
         _draft = draft;
         _allowance = allowance;
@@ -205,6 +212,7 @@ final class _SmartJourneyImportPageState extends State<SmartJourneyImportPage> {
   }
 
   Future<void> _openPremium() async {
+    if (_busy) return;
     final services = WonderlogServicesScope.of(context);
     await Navigator.push(
       context,
@@ -214,13 +222,32 @@ final class _SmartJourneyImportPageState extends State<SmartJourneyImportPage> {
         ),
       ),
     );
-    if (!mounted || _draft == null) return;
-    final allowance =
-        await widget.integration.evaluateCreationAllowance(_draft!);
-    if (mounted) setState(() => _allowance = allowance);
+    if (!mounted || _busy) return;
+    final draft = _draft;
+    if (draft == null) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final allowance =
+          await widget.integration.evaluateCreationAllowance(draft);
+      if (!mounted) return;
+      setState(() {
+        if (identical(_draft, draft)) _allowance = allowance;
+        _busy = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = error.toString();
+      });
+    }
   }
 
   Future<void> _createJourney() async {
+    if (_busy) return;
     final draft = _draft;
     if (draft == null) return;
 
