@@ -37,6 +37,7 @@ final class SmartJourneyIntegrationRepository {
     required PlaceResolver resolvePlace,
     SmartJourneyBuildOptions options = const SmartJourneyBuildOptions(),
     Future<void> Function(SmartJourneyAnalysisProgress progress)? onProgress,
+    bool persistDraft = true,
   }) async {
     if (photos.isEmpty) {
       throw ArgumentError('At least one photo is required.');
@@ -70,7 +71,7 @@ final class SmartJourneyIntegrationRepository {
     );
 
     await emit(SmartJourneyAnalysisPhase.buildingDraft);
-    _currentDraft = draft;
+    if (persistDraft) _currentDraft = draft;
     await emit(SmartJourneyAnalysisPhase.complete);
     return draft;
   }
