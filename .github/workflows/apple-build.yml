@@ -91,6 +91,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: wonderlog-apple-build-${{ github.sha }}
-          path: flutter/build/apple-artifacts/*
+          path: |
+            flutter/build/apple-artifacts/APPLE_BUILD_EVIDENCE.txt
+            flutter/build/apple-artifacts/SHA256SUMS.txt
+            flutter/build/apple-artifacts/SIZES.txt
           if-no-files-found: error
           retention-days: 30

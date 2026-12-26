@@ -1,15 +1,22 @@
 import 'capture_models.dart';
 
+enum CaptureValidationReason { chooseJourney, addContent, chooseMemory }
+
 final class CaptureValidationResult {
-  const CaptureValidationResult(this.valid, [this.message]);
+  const CaptureValidationResult(this.valid, [this.reason]);
   final bool valid;
-  final String? message;
+  final CaptureValidationReason? reason;
 }
 
 abstract final class CaptureValidator {
   static CaptureValidationResult validate(CaptureDraft draft) {
     if (draft.journeyId == null) {
-      return const CaptureValidationResult(false, 'Choose a Journey.');
+      return const CaptureValidationResult(false, CaptureValidationReason.chooseJourney);
+    }
+
+    if (draft.items.isEmpty && !draft.createNewMemory &&
+        (draft.memoryId == null || draft.memoryText.trim().isEmpty)) {
+      return const CaptureValidationResult(false, CaptureValidationReason.addContent);
     }
 
     final needsMemory = draft.items.any(
@@ -25,7 +32,7 @@ abstract final class CaptureValidator {
     if (needsMemory && !hasMemoryDestination) {
       return const CaptureValidationResult(
         false,
-        'Choose a Memory or create a new one.',
+        CaptureValidationReason.chooseMemory,
       );
     }
 
@@ -35,7 +42,7 @@ abstract final class CaptureValidator {
         draft.items.isEmpty) {
       return const CaptureValidationResult(
         false,
-        'Add something to this Memory.',
+        CaptureValidationReason.addContent,
       );
     }
 

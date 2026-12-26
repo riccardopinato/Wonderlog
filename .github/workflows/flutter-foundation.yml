@@ -195,12 +195,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload Web verification artifact
+      - name: Upload Web verification evidence only
         uses: actions/upload-artifact@v4
         with:
-          name: wonderlog-flutter-foundation-web
+          name: wonderlog-flutter-foundation-web-evidence
           path: |
-            flutter/build/foundation-artifacts/wonderlog-web.tar.gz
             flutter/build/foundation-artifacts/SHA256SUMS_WEB.txt
             flutter/build/foundation-artifacts/SIZES_WEB.txt
             flutter/build/foundation-artifacts/RELEASE_EVIDENCE.txt

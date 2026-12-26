@@ -110,6 +110,8 @@
   "searchIncludeRelatedTerms": "Include related terms",
   "searchStartTyping": "Start typing to search your Wonderlog.",
   "searchNoResults": "No matching journeys or memories.",
+  "searchTryTypos": "Try spelling variants",
+  "searchPossibleTypos": "Possible spelling matches",
   "journeyTimeline": "Timeline",
   "timelineOldest": "Oldest",
   "timelineNewest": "Newest",
@@ -155,6 +157,8 @@
   "smartJourneyPickPhotos": "Select photos",
   "smartJourneyDestinationUnknown": "Destination to review",
   "smartJourneyCreate": "Create Journey",
+  "smartJourneyRecoveryNewImport": "Start a new import",
+  "smartJourneyRecoveryConfirm": "Have you checked your saved journeys? This discards only the current draft. Any journey or photos already saved will remain.",
   "smartJourneyPhotoCount": "{count, plural, =1{1 photo} other{{count} photos}}",
   "smartJourneyDayCount": "{count, plural, =1{1 day} other{{count} days}}",
   "smartJourneyStopCount": "{count, plural, =1{1 stop} other{{count} stops}}",
@@ -457,5 +461,44 @@
   "onboardingLoadError": "Could not read the startup settings.",
   "onboardingSaveError": "Could not save your choice. Try again.",
   "onboardingRetry": "Try again",
-  "captureUncertainError": "Some items may have been saved. Check your destination before trying again."
+  "captureUncertainError": "Some items may have been saved. Check your destination before trying again.",
+  "captureOpenJourney": "Open journey",
+  "captureOpenMemories": "Open memories",
+  "captureValidationChooseJourney": "Choose a journey.",
+  "captureValidationAddContent": "Add something to this memory.",
+  "captureValidationChooseMemory": "Choose a memory or create a new one.",
+  "captureRecoverDraft": "Recover draft (read-only)",
+  "captureCompletedWithOmissions": "Capture finished with items not imported.",
+  "capturePhotoImportResult": "Photos: {imported} imported, {missing} not imported.",
+  "captureDocumentImportResult": "Documents: {imported} imported, {missing} not imported.",
+  "@capturePhotoImportResult": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "@captureDocumentImportResult": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "capturePreflightInvalidDraft": "Check the destination and draft contents.",
+  "capturePreflightJourneyUnavailable": "The journey is no longer available. Choose another journey.",
+  "capturePreflightJourneyArchived": "This journey is archived. Restore it or choose another journey.",
+  "capturePreflightMissingMedia": "A photo or document has no usable source reference. Remove it and select it again.",
+  "capturePreflightMemoryLimit": "The memory limit is reached. Choose an existing memory or change plan.",
+  "capturePreflightPhotoLimit": "No photo slots remain in this journey. Remove all selected photos, choose another journey or change plan.",
+  "capturePreflightMemoryUnavailable": "The selected memory is no longer available. Choose another or create a new one.",
+  "capturePreflightReadUnavailable": "The destination could not be checked. Your draft is intact; try again.",
+  "memoryUncertainExitTitle": "Leave this draft?",
+  "memoryUncertainExitDescription": "This closes only the read-only editor draft. Check your saved memories before creating another one. Any memory already saved will remain."
 }
