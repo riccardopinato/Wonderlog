@@ -155,6 +155,8 @@
   "smartJourneyPickPhotos": "Select photos",
   "smartJourneyDestinationUnknown": "Destination to review",
   "smartJourneyCreate": "Create Journey",
+  "smartJourneyRecoveryNewImport": "Start a new import",
+  "smartJourneyRecoveryConfirm": "Have you checked your saved journeys? This discards only the current draft. Any journey or photos already saved will remain.",
   "smartJourneyPhotoCount": "{count, plural, =1{1 photo} other{{count} photos}}",
   "smartJourneyDayCount": "{count, plural, =1{1 day} other{{count} days}}",
   "smartJourneyStopCount": "{count, plural, =1{1 stop} other{{count} stops}}",
