@@ -96,6 +96,8 @@
   "smartJourneyPickPhotos": "Selecionar fotos",
   "smartJourneyDestinationUnknown": "Destino a rever",
   "smartJourneyCreate": "Criar viagem",
+  "smartJourneyRecoveryNewImport": "Iniciar uma nova importação",
+  "smartJourneyRecoveryConfirm": "Verificou as viagens guardadas? Apenas o rascunho atual será descartado. As viagens e fotografias já guardadas serão mantidas.",
   "smartJourneyPhotoCount": "{count, plural, =1{1 foto} other{{count} fotos}}",
   "smartJourneyDayCount": "{count, plural, =1{1 dia} other{{count} dias}}",
   "smartJourneyStopCount": "{count, plural, =1{1 paragem} other{{count} paragens}}",
