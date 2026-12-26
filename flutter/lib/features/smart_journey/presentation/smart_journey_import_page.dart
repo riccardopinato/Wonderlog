@@ -226,7 +226,9 @@ final class _SmartJourneyImportPageState extends State<SmartJourneyImportPage> {
 
   Future<void> _pickAndAnalyse() async {
     if (_busy || widget.integration.isCreating ||
-        widget.integration.unresolvedDraft != null) return;
+        widget.integration.unresolvedDraft != null) {
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -358,10 +360,14 @@ final class _SmartJourneyImportPageState extends State<SmartJourneyImportPage> {
 
   Future<void> _createJourney() async {
     if (_busy || widget.integration.isCreating ||
-        widget.integration.unresolvedDraft != null) return;
+        widget.integration.unresolvedDraft != null) {
+      return;
+    }
     final draft = _draft;
     if (draft == null ||
-        widget.integration.uncertainCreationFor(draft.id) != null) return;
+        widget.integration.uncertainCreationFor(draft.id) != null) {
+      return;
+    }
 
     setState(() {
       _busy = true;
