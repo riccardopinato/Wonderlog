@@ -476,5 +476,7 @@
   "capturePreflightMemoryLimit": "La limite de souvenirs est atteinte. Choisissez un souvenir existant ou changez d’offre.",
   "capturePreflightPhotoLimit": "Il ne reste plus de places pour les photos dans ce voyage. Retirez toutes les photos sélectionnées, choisissez un autre voyage ou changez d’offre.",
   "capturePreflightMemoryUnavailable": "Le souvenir sélectionné n’est plus disponible. Choisissez-en un autre ou créez-en un nouveau.",
-  "capturePreflightReadUnavailable": "Impossible de vérifier la destination. Votre brouillon est intact ; réessayez."
+  "capturePreflightReadUnavailable": "Impossible de vérifier la destination. Votre brouillon est intact ; réessayez.",
+  "memoryUncertainExitTitle": "Quitter ce brouillon ?",
+  "memoryUncertainExitDescription": "Seul le brouillon en lecture seule de l’éditeur sera fermé. Vérifiez vos souvenirs enregistrés avant d’en créer un autre. Les souvenirs déjà enregistrés seront conservés."
 }

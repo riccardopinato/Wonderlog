@@ -476,5 +476,7 @@
   "capturePreflightMemoryLimit": "Se ha alcanzado el límite de recuerdos. Elige uno existente o cambia de plan.",
   "capturePreflightPhotoLimit": "No quedan plazas para fotos en este viaje. Elimina todas las fotos seleccionadas, elige otro viaje o cambia de plan.",
   "capturePreflightMemoryUnavailable": "El recuerdo seleccionado ya no está disponible. Elige otro o crea uno nuevo.",
-  "capturePreflightReadUnavailable": "No se pudo comprobar el destino. Tu borrador sigue intacto; inténtalo de nuevo."
+  "capturePreflightReadUnavailable": "No se pudo comprobar el destino. Tu borrador sigue intacto; inténtalo de nuevo.",
+  "memoryUncertainExitTitle": "¿Salir de este borrador?",
+  "memoryUncertainExitDescription": "Solo se cerrará el borrador de solo lectura del editor. Comprueba tus recuerdos guardados antes de crear otro. Los recuerdos ya guardados se conservarán."
 }

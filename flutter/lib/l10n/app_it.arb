@@ -476,5 +476,7 @@
   "capturePreflightMemoryLimit": "Limite dei ricordi raggiunto. Scegli un ricordo esistente o cambia piano.",
   "capturePreflightPhotoLimit": "Non ci sono più posti per foto in questo viaggio. Rimuovi tutte le foto selezionate, scegli un altro viaggio o cambia piano.",
   "capturePreflightMemoryUnavailable": "Il ricordo scelto non è più disponibile. Scegline un altro o creane uno nuovo.",
-  "capturePreflightReadUnavailable": "Non è stato possibile verificare la destinazione. La bozza è intatta; riprova."
+  "capturePreflightReadUnavailable": "Non è stato possibile verificare la destinazione. La bozza è intatta; riprova.",
+  "memoryUncertainExitTitle": "Uscire da questa bozza?",
+  "memoryUncertainExitDescription": "Verrà chiusa solo la bozza dell’editor in sola lettura. Controlla i ricordi salvati prima di crearne un altro. I ricordi già salvati rimarranno."
 }

@@ -476,5 +476,7 @@
   "capturePreflightMemoryLimit": "Das Erinnerungslimit ist erreicht. Wähle eine vorhandene Erinnerung oder ändere deinen Tarif.",
   "capturePreflightPhotoLimit": "Für diese Reise sind keine Fotoplätze mehr frei. Entferne alle ausgewählten Fotos, wähle eine andere Reise oder ändere deinen Tarif.",
   "capturePreflightMemoryUnavailable": "Die gewählte Erinnerung ist nicht mehr verfügbar. Wähle eine andere oder erstelle eine neue.",
-  "capturePreflightReadUnavailable": "Das Ziel konnte nicht geprüft werden. Dein Entwurf ist unverändert; versuche es erneut."
+  "capturePreflightReadUnavailable": "Das Ziel konnte nicht geprüft werden. Dein Entwurf ist unverändert; versuche es erneut.",
+  "memoryUncertainExitTitle": "Diesen Entwurf verlassen?",
+  "memoryUncertainExitDescription": "Nur der schreibgeschützte Entwurf wird geschlossen. Prüfe deine gespeicherten Erinnerungen, bevor du eine weitere erstellst. Bereits gespeicherte Erinnerungen bleiben erhalten."
 }
