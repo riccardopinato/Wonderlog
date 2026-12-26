@@ -476,5 +476,7 @@
   "capturePreflightMemoryLimit": "O limite de memórias foi atingido. Escolha uma memória existente ou mude de plano.",
   "capturePreflightPhotoLimit": "Não há mais espaço para fotos nesta viagem. Remova todas as fotos selecionadas, escolha outra viagem ou mude de plano.",
   "capturePreflightMemoryUnavailable": "A memória selecionada não está mais disponível. Escolha outra ou crie uma nova.",
-  "capturePreflightReadUnavailable": "Não foi possível verificar o destino. Seu rascunho está intacto; tente novamente."
+  "capturePreflightReadUnavailable": "Não foi possível verificar o destino. Seu rascunho está intacto; tente novamente.",
+  "memoryUncertainExitTitle": "Sair deste rascunho?",
+  "memoryUncertainExitDescription": "Apenas o rascunho só de leitura do editor será fechado. Verifique as memórias guardadas antes de criar outra. As memórias já guardadas serão mantidas."
 }

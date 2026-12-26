@@ -496,5 +496,7 @@
   "capturePreflightMemoryLimit": "The memory limit is reached. Choose an existing memory or change plan.",
   "capturePreflightPhotoLimit": "No photo slots remain in this journey. Remove all selected photos, choose another journey or change plan.",
   "capturePreflightMemoryUnavailable": "The selected memory is no longer available. Choose another or create a new one.",
-  "capturePreflightReadUnavailable": "The destination could not be checked. Your draft is intact; try again."
+  "capturePreflightReadUnavailable": "The destination could not be checked. Your draft is intact; try again.",
+  "memoryUncertainExitTitle": "Leave this draft?",
+  "memoryUncertainExitDescription": "This closes only the read-only editor draft. Check your saved memories before creating another one. Any memory already saved will remain."
 }
