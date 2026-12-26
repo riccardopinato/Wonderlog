@@ -101,4 +101,46 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+  testWidgets('typo fallback requires a tap and resets on query/repository change',
+      (tester) async {
+    final old = _SearchRepository();
+    final replacement = _SearchRepository();
+    addTearDown(() async {
+      await old.journeys.close();
+      await old.memories.close();
+      await replacement.journeys.close();
+      await replacement.memories.close();
+    });
+    await tester.pumpWidget(_page(old));
+    await tester.pump();
+    old.journeys.add([_journey('Padova')]);
+    old.memories.add(const []);
+    await tester.pump();
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Padoba');
+    await tester.pump();
+    expect(find.text('Padova'), findsNothing);
+    await tester.tap(find.text('Try spelling variants'));
+    await tester.pump();
+    expect(find.text('Possible spelling matches'), findsOneWidget);
+    expect(find.text('Padova'), findsWidgets);
+    await tester.enterText(find.byType(TextField), 'Padoav');
+    await tester.pump();
+    expect(find.text('Padova'), findsNothing);
+    await tester.tap(find.text('Try spelling variants'));
+    await tester.pump();
+    await tester.pumpWidget(_page(replacement));
+    await tester.pump();
+    expect(find.text('Padova'), findsNothing);
+    replacement.journeys.add([_journey('Padova')]);
+    replacement.memories.add(const []);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Padova'), findsNothing);
+    expect(find.text('Try spelling variants'), findsOneWidget);
+    expect(replacement.journeyRequests, 1);
+    expect(replacement.memoryRequests, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
 }
