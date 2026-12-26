@@ -52,6 +52,75 @@ void main() {
     expect(RediscoverSelectionEngine.selectForHome(feed), hasLength(2));
   });
 
+  test('filtered selection applies its per-journey limit after filtering', () {
+    RediscoverCard card(String id, RediscoverType type) => RediscoverCard(
+          id: id,
+          type: type,
+          title: id,
+          subtitle: null,
+          journeyId: 'trip',
+          memoryId: type == RediscoverType.memory ? id : null,
+          photoId: type == RediscoverType.photo ? id : null,
+          imageUri: 'photo',
+          timestamp: DateTime(2025, 8, 10),
+        );
+
+    final feed = RediscoverFeed(
+      generatedForDayKey: '2026-08-10',
+      cards: [
+        card('journey', RediscoverType.journeyAnniversary),
+        card('memory', RediscoverType.memory),
+        card('photo1', RediscoverType.photo),
+        card('photo2', RediscoverType.photo),
+        card('photo3', RediscoverType.photo),
+      ],
+    );
+    final unfiltered = RediscoverSelectionEngine.selectForHome(feed);
+    expect(unfiltered.map((item) => item.id), ['journey', 'memory']);
+    final filtered = RediscoverSelectionEngine.selectForHome(
+      feed,
+      maxCards: 100,
+      onlyType: RediscoverType.photo,
+    );
+    expect(filtered, hasLength(2));
+    expect(filtered.every((item) => item.type == RediscoverType.photo), isTrue);
+    expect(
+      RediscoverSelectionEngine.selectForHome(
+        feed,
+        onlyType: RediscoverType.photo,
+        maxCards: 1,
+      ),
+      hasLength(1),
+    );
+    expect(
+      RediscoverSelectionEngine.selectForHome(
+        feed,
+        onlyType: RediscoverType.onThisDay,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('nonpositive maximum produces no Rediscover cards', () {
+    final feed = RediscoverFeed(
+      generatedForDayKey: '2026-08-10',
+      cards: [
+        RediscoverCard(
+          id: 'memory',
+          type: RediscoverType.memory,
+          title: 'Memory',
+          subtitle: null,
+          journeyId: null,
+          memoryId: 'memory',
+          photoId: null,
+          imageUri: null,
+          timestamp: DateTime(2025, 8, 10),
+        ),
+      ],
+    );
+    expect(RediscoverSelectionEngine.selectForHome(feed, maxCards: 0), isEmpty);
+  });
+
   test('replay keeps cover first and end last', () {
     const builder = JourneyReplayBuilder();
     final replay = builder.build(
