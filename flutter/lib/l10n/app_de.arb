@@ -419,6 +419,8 @@
   "searchIncludeRelatedTerms": "Verwandte Begriffe einbeziehen",
   "searchStartTyping": "Beginne zu tippen, um dein Wonderlog zu durchsuchen.",
   "searchNoResults": "Keine passenden Reisen oder Erinnerungen.",
+  "searchTryTypos": "Schreibvarianten suchen",
+  "searchPossibleTypos": "Mögliche Treffer mit Schreibvarianten",
   "journeyTimeline": "Zeitleiste",
   "timelineOldest": "Älteste",
   "timelineNewest": "Neueste",

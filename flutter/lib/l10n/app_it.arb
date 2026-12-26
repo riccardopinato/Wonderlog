@@ -419,6 +419,8 @@
   "searchIncludeRelatedTerms": "Includi termini correlati",
   "searchStartTyping": "Inizia a scrivere per cercare nel tuo Wonderlog.",
   "searchNoResults": "Nessun viaggio o ricordo corrispondente.",
+  "searchTryTypos": "Cerca possibili refusi",
+  "searchPossibleTypos": "Possibili corrispondenze con refusi",
   "journeyTimeline": "Timeline",
   "timelineOldest": "Più vecchi",
   "timelineNewest": "Più recenti",

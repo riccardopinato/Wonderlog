@@ -110,6 +110,8 @@
   "searchIncludeRelatedTerms": "Include related terms",
   "searchStartTyping": "Start typing to search your Wonderlog.",
   "searchNoResults": "No matching journeys or memories.",
+  "searchTryTypos": "Try spelling variants",
+  "searchPossibleTypos": "Possible spelling matches",
   "journeyTimeline": "Timeline",
   "timelineOldest": "Oldest",
   "timelineNewest": "Newest",

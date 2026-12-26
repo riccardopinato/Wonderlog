@@ -25,6 +25,7 @@ final class _GlobalSearchPageState extends State<GlobalSearchPage> {
   final _controller = TextEditingController();
   String _query = '';
   bool _includeRelatedTerms = false;
+  bool _includeTypos = false;
   late Stream<List<Journey>> _journeys;
   late Stream<List<MemoryEntry>> _memories;
 
@@ -38,6 +39,7 @@ final class _GlobalSearchPageState extends State<GlobalSearchPage> {
   void didUpdateWidget(covariant GlobalSearchPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.repository, widget.repository)) {
+      _includeTypos = false;
       _bindSearchStreams();
     }
   }
@@ -66,7 +68,10 @@ final class _GlobalSearchPageState extends State<GlobalSearchPage> {
             child: TextField(
               controller: _controller,
               autofocus: true,
-              onChanged: (value) => setState(() => _query = value),
+              onChanged: (value) => setState(() {
+                _query = value;
+                _includeTypos = false;
+              }),
               decoration: InputDecoration(
                 hintText: strings.searchHint,
                 prefixIcon: const Icon(Icons.search),
@@ -75,7 +80,10 @@ final class _GlobalSearchPageState extends State<GlobalSearchPage> {
                     : IconButton(
                         onPressed: () {
                           _controller.clear();
-                          setState(() => _query = '');
+                          setState(() {
+                            _query = '';
+                            _includeTypos = false;
+                          });
                         },
                         icon: const Icon(Icons.close),
                       ),
@@ -92,7 +100,10 @@ final class _GlobalSearchPageState extends State<GlobalSearchPage> {
                 selected: _includeRelatedTerms,
                 label: Text(strings.searchIncludeRelatedTerms),
                 onSelected: (value) =>
-                    setState(() => _includeRelatedTerms = value),
+                    setState(() {
+                      _includeRelatedTerms = value;
+                      _includeTypos = false;
+                    }),
               ),
             ),
           ),
@@ -108,7 +119,7 @@ final class _GlobalSearchPageState extends State<GlobalSearchPage> {
                       return const Center(child: CircularProgressIndicator());
                     }
 
-                    final results = WonderlogSearchEngine.search(
+                    final ordinaryResults = WonderlogSearchEngine.search(
                       query: _query,
                       journeys: journeySnapshot.data!,
                       memories: memorySnapshot.data!,
@@ -118,59 +129,98 @@ final class _GlobalSearchPageState extends State<GlobalSearchPage> {
                     if (_query.trim().isEmpty) {
                       return Center(child: Text(strings.searchStartTyping));
                     }
+                    final hasLiteral = ordinaryResults.isNotEmpty;
+                    final results = !hasLiteral && _includeTypos &&
+                            !_includeRelatedTerms
+                        ? WonderlogSearchEngine.searchTypos(
+                            query: _query,
+                            journeys: journeySnapshot.data!,
+                            memories: memorySnapshot.data!,
+                          )
+                        : ordinaryResults;
                     if (results.isEmpty) {
-                      return Center(child: Text(strings.searchNoResults));
+                      final canTry = !_includeRelatedTerms && !_includeTypos &&
+                          WonderlogSearchEngine.canSearchTypos(
+                            _query,
+                            journeySnapshot.data!.length +
+                                memorySnapshot.data!.length,
+                          );
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(strings.searchNoResults),
+                            if (canTry)
+                              TextButton(
+                                onPressed: () =>
+                                    setState(() => _includeTypos = true),
+                                child: Text(strings.searchTryTypos),
+                              ),
+                          ],
+                        ),
+                      );
                     }
 
-                    return ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(
-                        WonderlogSpacing.medium,
-                        0,
-                        WonderlogSpacing.medium,
-                        WonderlogSpacing.large,
-                      ),
-                      itemCount: results.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final result = results[index];
-                        return switch (result) {
-                          JourneySearchResult(:final journey) => ListTile(
-                              leading: const Icon(Icons.luggage_outlined),
-                              title: Text(journey.title),
-                              subtitle: Text(journey.destination),
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute<void>(
-                                  builder: (_) => JourneyDetailPage(
-                                    repository: widget.repository,
-                                    journeyId: journey.id,
-                                  ),
-                                ),
+                    return Column(
+                      children: [
+                        if (!hasLiteral)
+                          Padding(
+                            padding: const EdgeInsets.all(WonderlogSpacing.small),
+                            child: Text(strings.searchPossibleTypos),
+                          ),
+                        Expanded(
+                          child: ListView.separated(
+                              padding: const EdgeInsets.fromLTRB(
+                                WonderlogSpacing.medium,
+                                0,
+                                WonderlogSpacing.medium,
+                                WonderlogSpacing.large,
                               ),
-                            ),
-                          MemorySearchResult(:final memory) => ListTile(
-                              leading:
-                                  const Icon(Icons.auto_stories_outlined),
-                              title: Text(memory.title),
-                              subtitle: Text(
-                                memory.locationName.trim().isEmpty
-                                    ? memory.journalText
-                                    : memory.locationName,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute<void>(
-                                  builder: (_) => MemoryDetailPage(
-                                    repository: widget.repository,
-                                    memoryId: memory.id,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        };
-                      },
+                              itemCount: results.length,
+                              separatorBuilder: (_, _) => const Divider(height: 1),
+                              itemBuilder: (context, index) {
+                                final result = results[index];
+                                return switch (result) {
+                                  JourneySearchResult(:final journey) => ListTile(
+                                      leading: const Icon(Icons.luggage_outlined),
+                                      title: Text(journey.title),
+                                      subtitle: Text(journey.destination),
+                                      onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => JourneyDetailPage(
+                                            repository: widget.repository,
+                                            journeyId: journey.id,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  MemorySearchResult(:final memory) => ListTile(
+                                      leading:
+                                          const Icon(Icons.auto_stories_outlined),
+                                      title: Text(memory.title),
+                                      subtitle: Text(
+                                        memory.locationName.trim().isEmpty
+                                            ? memory.journalText
+                                            : memory.locationName,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => MemoryDetailPage(
+                                            repository: widget.repository,
+                                            memoryId: memory.id,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                };
+                              },
+                          ),
+                        ),
+                      ],
                     );
                   },
                 );
