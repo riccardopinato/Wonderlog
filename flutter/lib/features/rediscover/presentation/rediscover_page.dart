@@ -69,12 +69,17 @@ final class _RediscoverPageState extends State<RediscoverPage> {
                     photos: RediscoverDataAdapter.photos(photos),
                   );
 
-                  final allCards =
-                      RediscoverSelectionEngine.selectForHome(
+                  final cards = RediscoverSelectionEngine.selectForHome(
                     feed,
                     maxCards: 100,
+                    onlyType: switch (_filter) {
+                      RediscoverFilter.all => null,
+                      RediscoverFilter.journeys =>
+                        RediscoverType.journeyAnniversary,
+                      RediscoverFilter.memories => RediscoverType.memory,
+                      RediscoverFilter.photos => RediscoverType.photo,
+                    },
                   );
-                  final cards = allCards.where(_matchesFilter).toList();
 
                   return Column(
                     children: [
@@ -188,15 +193,6 @@ final class _RediscoverPageState extends State<RediscoverPage> {
       ),
     );
   }
-
-  bool _matchesFilter(RediscoverCard card) => switch (_filter) {
-        RediscoverFilter.all => true,
-        RediscoverFilter.journeys =>
-          card.type == RediscoverType.journeyAnniversary,
-        RediscoverFilter.memories =>
-          card.type == RediscoverType.memory,
-        RediscoverFilter.photos => card.type == RediscoverType.photo,
-      };
 
   void _open(BuildContext context, RediscoverCard card) {
     final memoryId = card.memoryId;

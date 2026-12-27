@@ -7,11 +7,17 @@ abstract final class RediscoverSelectionEngine {
   static List<RediscoverCard> selectForHome(
     RediscoverFeed feed, {
     int maxCards = 5,
+    RediscoverType? onlyType,
   }) {
-    if (feed.cards.isEmpty) return const [];
+    if (feed.cards.isEmpty || maxCards <= 0) return const [];
 
     final seed = javaStringHash(feed.generatedForDayKey);
-    final sorted = [...feed.cards]
+    // Apply the active filter before both limits. Otherwise journeys and
+    // memories can consume a photo's quota before the Photos tab sees it.
+    final sorted = [
+      for (final card in feed.cards)
+        if (onlyType == null || card.type == onlyType) card,
+    ]
       ..sort((a, b) {
         final priority = _priority(a).compareTo(_priority(b));
         if (priority != 0) return priority;
