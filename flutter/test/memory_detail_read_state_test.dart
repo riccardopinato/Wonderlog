@@ -176,7 +176,17 @@ void main() {
     addTearDown(repository.dispose);
     await tester.pumpWidget(_app(repository, 'memory'));
     await tester.pump();
-    await repository.reads.single.close();
+    // Deliver the stream completion through the widget test's FakeAsync
+    // scheduler before awaiting its future. Awaiting close first stalls
+    // the event loop that must deliver the done event to StreamBuilder.
+    var closeCompleted = false;
+    final closing = repository.reads.single.close().then<void>((_) {
+      closeCompleted = true;
+    });
+    await tester.pump();
+    await tester.pump();
+    expect(closeCompleted, isTrue);
+    await closing;
     await tester.pumpAndSettle();
     expect(
       find.text('Your local travel data could not be loaded.'),
