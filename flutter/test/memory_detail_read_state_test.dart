@@ -55,6 +55,28 @@ class _ReadRepository implements WonderlogRepository {
       super.noSuchMethod(invocation);
 }
 
+// An empty stream completes deterministically without an externally
+// closed controller or a teardown Future tied to FakeAsync.
+class _EmptyReadRepository implements WonderlogRepository {
+  bool completed = false;
+
+  @override
+  Stream<MemoryWithPhotos?> watchMemory(String memoryId) {
+    return const Stream<MemoryWithPhotos?>.empty().transform(
+      StreamTransformer<MemoryWithPhotos?, MemoryWithPhotos?>.fromHandlers(
+        handleDone: (sink) {
+          completed = true;
+          sink.close();
+        },
+      ),
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      super.noSuchMethod(invocation);
+}
+
 Widget _app(WonderlogRepository repository, String id) => MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -172,21 +194,10 @@ void main() {
 
   testWidgets('closed read with no emission is an error, not a missing row',
       (tester) async {
-    final repository = _ReadRepository();
-    addTearDown(repository.dispose);
+    final repository = _EmptyReadRepository();
     await tester.pumpWidget(_app(repository, 'memory'));
     await tester.pump();
-    // Deliver the stream completion through the widget test's FakeAsync
-    // scheduler before awaiting its future. Awaiting close first stalls
-    // the event loop that must deliver the done event to StreamBuilder.
-    var closeCompleted = false;
-    final closing = repository.reads.single.close().then<void>((_) {
-      closeCompleted = true;
-    });
-    await tester.pump();
-    await tester.pump();
-    expect(closeCompleted, isTrue);
-    await closing;
+    expect(repository.completed, isTrue);
     await tester.pumpAndSettle();
     expect(
       find.text('Your local travel data could not be loaded.'),
