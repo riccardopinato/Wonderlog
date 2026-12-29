@@ -39,8 +39,17 @@ final class HomePage extends StatelessWidget {
         WonderlogServicesScope.maybeOf(context)?.ecosystemTransferStore;
 
     return Scaffold(
+      backgroundColor: WonderlogJournalStyle.paper(context),
       appBar: AppBar(
-        title: Text(strings.appTitle),
+        backgroundColor: WonderlogJournalStyle.paper(context),
+        foregroundColor: WonderlogJournalStyle.ink(context),
+        title: Text(
+          strings.appTitle,
+          style: WonderlogJournalStyle.heading(
+            context,
+            Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: strings.smartJourneyTitle,
@@ -113,7 +122,7 @@ final class HomePage extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(WonderlogSpacing.medium),
             children: [
-              _TravelHero(
+              TravelJournalHero(
                 journeyCount: journeys.length,
                 onAdd: () => showCreateJourneyDialog(
                   context,
@@ -127,23 +136,8 @@ final class HomePage extends StatelessWidget {
                 journeys: journeys,
               ),
               const SizedBox(height: WonderlogSpacing.large),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      strings.recentJourneys,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => showCreateJourneyDialog(
-                      context,
-                      repository,
-                    ),
-                    icon: const Icon(Icons.add),
-                    label: Text(strings.addJourney),
-                  ),
-                ],
+              _RecentJourneysHeading(
+                onAdd: () => showCreateJourneyDialog(context, repository),
               ),
               const SizedBox(height: WonderlogSpacing.small),
               if (journeys.isEmpty)
@@ -176,6 +170,7 @@ final class HomePage extends StatelessWidget {
                         ),
                         child: JourneyCard(
                           journey: journey,
+                          editorial: true,
                           onOpen: () => _openJourney(context, journey.id),
                         ),
                       ),
@@ -200,8 +195,40 @@ final class HomePage extends StatelessWidget {
   }
 }
 
-final class _TravelHero extends StatelessWidget {
-  const _TravelHero({
+final class _RecentJourneysHeading extends StatelessWidget {
+  const _RecentJourneysHeading({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final title = Text(
+      strings.recentJourneys,
+      style: WonderlogJournalStyle.heading(
+        context,
+        Theme.of(context).textTheme.titleLarge,
+      ),
+    );
+    final add = TextButton.icon(
+      onPressed: onAdd,
+      icon: const Icon(Icons.add),
+      label: Text(strings.addJourney),
+    );
+    if (MediaQuery.textScalerOf(context).scale(16) >= 24) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [title, add],
+      );
+    }
+    return Row(children: [Expanded(child: title), add]);
+  }
+}
+
+/// A paper postcard header with real counts and the existing create action.
+final class TravelJournalHero extends StatelessWidget {
+  const TravelJournalHero({
+    super.key,
     required this.journeyCount,
     required this.onAdd,
   });
@@ -212,38 +239,45 @@ final class _TravelHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final ink = WonderlogJournalStyle.ink(context);
+    final colors = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.all(WonderlogSpacing.large),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            scheme.primaryContainer,
-            scheme.tertiaryContainer,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(WonderlogRadii.container),
+        color: WonderlogJournalStyle.paper(context),
+        borderRadius: BorderRadius.circular(WonderlogRadii.card),
+        border: Border.all(color: ink, width: 1.25),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.public,
-            size: 42,
-            color: scheme.onPrimaryContainer,
+          // A decorative travel stamp, not a fictional trip photograph.
+          ExcludeSemantics(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: ink),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(WonderlogSpacing.small),
+                child: Icon(Icons.public, size: 32, color: ink),
+              ),
+            ),
           ),
-          const SizedBox(height: WonderlogSpacing.large),
+          const SizedBox(height: WonderlogSpacing.medium),
           Text(
             strings.homeHeadline,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: WonderlogJournalStyle.heading(
+              context,
+              Theme.of(context).textTheme.headlineMedium,
+            ),
           ),
           const SizedBox(height: WonderlogSpacing.xSmall),
-          Text(strings.homeDescription),
+          Text(
+            strings.homeDescription,
+            style: TextStyle(color: ink),
+          ),
           const SizedBox(height: WonderlogSpacing.large),
           Wrap(
             spacing: WonderlogSpacing.small,
@@ -251,12 +285,22 @@ final class _TravelHero extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               FilledButton.icon(
+                key: const ValueKey<String>('home-journal-add'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: WonderlogJournalStyle.accent(context),
+                  foregroundColor: WonderlogJournalStyle.onAccent(context),
+                ),
                 onPressed: onAdd,
                 icon: const Icon(Icons.add),
                 label: Text(strings.addJourney),
               ),
               Chip(
-                avatar: const Icon(Icons.luggage_outlined, size: 18),
+                backgroundColor: colors.surfaceContainerLow,
+                avatar: Icon(
+                  Icons.luggage_outlined,
+                  size: 18,
+                  color: colors.onSurface,
+                ),
                 label: Text(strings.journeyCount(journeyCount)),
               ),
             ],

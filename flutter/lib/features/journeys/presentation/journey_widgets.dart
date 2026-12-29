@@ -18,10 +18,12 @@ final class JourneyCard extends StatelessWidget {
     super.key,
     required this.journey,
     this.onOpen,
+    this.editorial = false,
   });
 
   final Journey journey;
   final VoidCallback? onOpen;
+  final bool editorial;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +31,16 @@ final class JourneyCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final dateFormat = DateFormat.yMMMd(locale);
 
+    final colors = Theme.of(context).colorScheme;
+    final ink = WonderlogJournalStyle.ink(context);
     return Card(
+      color: editorial ? WonderlogJournalStyle.paper(context) : null,
+      shape: editorial
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(WonderlogRadii.small),
+              side: BorderSide(color: ink),
+            )
+          : null,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onOpen,
@@ -41,7 +52,9 @@ final class JourneyCard extends StatelessWidget {
               width: 54,
               height: 54,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                color: editorial ? colors.surfaceContainerLow : null,
+                border: editorial ? Border.all(color: ink) : null,
+                gradient: editorial ? null : LinearGradient(
                   colors: [
                     Theme.of(context).colorScheme.primaryContainer,
                     Theme.of(context).colorScheme.secondaryContainer,
@@ -50,8 +63,8 @@ final class JourneyCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(WonderlogRadii.small),
               ),
               child: Icon(
-                Icons.flight_takeoff,
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                editorial ? Icons.confirmation_number_outlined : Icons.flight_takeoff,
+                color: editorial ? ink : colors.onPrimaryContainer,
               ),
             ),
             const SizedBox(width: WonderlogSpacing.medium),
@@ -61,7 +74,11 @@ final class JourneyCard extends StatelessWidget {
                 children: [
                   Text(
                     journey.title,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: editorial
+                        ? WonderlogJournalStyle.heading(
+                            context, Theme.of(context).textTheme.titleMedium,
+                          )
+                        : Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 4),
                   Text(

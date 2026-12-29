@@ -20,6 +20,36 @@ abstract final class WonderlogLayout {
   static const double railBreakpoint = 840;
 }
 
+/// Editorial journal accents are scoped to Home; other screens keep their
+/// existing Material palette. Each paper/ink pair also has a dark variant.
+abstract final class WonderlogJournalStyle {
+  static Color paper(BuildContext context) => _dark(context)
+      ? const Color(0xFF202D2C)
+      : const Color(0xFFF9F2E3);
+
+  static Color ink(BuildContext context) => _dark(context)
+      ? const Color(0xFFD4EEE6)
+      : const Color(0xFF174E4B);
+
+  static Color accent(BuildContext context) => _dark(context)
+      ? const Color(0xFFFFB4A7)
+      : const Color(0xFF99352E);
+
+  static Color onAccent(BuildContext context) => _dark(context)
+      ? const Color(0xFF4F100C)
+      : Colors.white;
+
+  static TextStyle? heading(BuildContext context, TextStyle? base) =>
+      base?.copyWith(
+        color: ink(context),
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+      );
+
+  static bool _dark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+}
+
 abstract final class WonderlogColors {
   static const seed = Color(0xFFE85D75);
   static const accent = Color(0xFF7C5CE5);

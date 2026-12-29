@@ -32,27 +32,92 @@ final class MemoryDetailPage extends StatefulWidget {
   State<MemoryDetailPage> createState() => _MemoryDetailPageState();
 }
 
+// Wrap an emission so a confirmed null row is distinguishable from a
+// stream that closes without ever delivering data.
+final class _MemoryRead {
+  const _MemoryRead(this.item);
+
+  final MemoryWithPhotos? item;
+}
+
 final class _MemoryDetailPageState extends State<MemoryDetailPage> {
   final DeviceContentPicker _picker = const DeviceContentPicker();
   final KeepsakeFileActions _fileActions = const KeepsakeFileActions();
   bool _busy = false;
+  late Stream<_MemoryRead> _memoryStream;
+  int _readGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _bindMemory();
+  }
+
+  @override
+  void didUpdateWidget(covariant MemoryDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.repository, widget.repository) ||
+        oldWidget.memoryId != widget.memoryId) {
+      _bindMemory();
+    }
+  }
+
+  void _bindMemory() {
+    // A replacement read must not retain the old StreamBuilder snapshot,
+    // especially when the repository or requested memory identity changes.
+    _readGeneration++;
+    try {
+      _memoryStream =
+          widget.repository.watchMemory(widget.memoryId).map(_MemoryRead.new);
+    } catch (error, stackTrace) {
+      _memoryStream = Stream<_MemoryRead>.error(error, stackTrace);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
 
-    return StreamBuilder<MemoryWithPhotos?>(
-      stream: widget.repository.watchMemory(widget.memoryId),
+    return StreamBuilder<_MemoryRead>(
+      key: ValueKey<int>(_readGeneration),
+      stream: _memoryStream,
       builder: (context, snapshot) {
-        final item = snapshot.data;
-        if (!snapshot.hasData) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+        if (snapshot.hasError ||
+            (snapshot.connectionState == ConnectionState.done &&
+                !snapshot.hasData)) {
+          return Scaffold(
+            appBar: AppBar(title: Text(strings.memoryDetail)),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(WonderlogSpacing.large),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(strings.localDataError, textAlign: TextAlign.center),
+                    const SizedBox(height: WonderlogSpacing.medium),
+                    FilledButton.icon(
+                      onPressed: () => setState(_bindMemory),
+                      icon: const Icon(Icons.refresh),
+                      label: Text(strings.onboardingRetry),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           );
         }
+        // Only a delivered _MemoryRead can indicate an absent record.
+        if (snapshot.connectionState == ConnectionState.none ||
+            snapshot.connectionState == ConnectionState.waiting) {
+          return Scaffold(
+            appBar: AppBar(title: Text(strings.memoryDetail)),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+        final item = snapshot.data?.item;
         if (item == null) {
           return Scaffold(
-            appBar: AppBar(),
+            appBar: AppBar(title: Text(strings.memoryDetail)),
             body: Center(child: Text(strings.memoryUnavailable)),
           );
         }
