@@ -32,7 +32,9 @@ void main() {
           child: child!,
         ),
         home: Scaffold(
-          body: ListView(children: [
+          body: ListView(
+            key: ValueKey(theme.brightness),
+            children: [
             TravelJournalHero(journeyCount: 3, onAdd: () => added++),
           ]),
         ),
@@ -44,9 +46,12 @@ void main() {
       expect(find.text(strings.journeyCount(3)), findsOneWidget);
       expect(find.text(strings.homeHeadline), findsOneWidget);
       final button = find.byKey(const ValueKey<String>('home-journal-add'));
-      await tester.ensureVisible(button);
-      await tester.tap(button);
+      final list = find.byKey(ValueKey(theme.brightness));
+      final previousAdded = added;
+      await _scrollToHitTarget(tester, list, button);
+      await tester.tap(button.hitTestable());
       await tester.pumpAndSettle();
+      expect(added, previousAdded + 1);
       expect(tester.takeException(), isNull);
       expect(_contrast(WonderlogJournalStyle.paper(context),
           WonderlogJournalStyle.ink(context)), greaterThanOrEqualTo(4.5));
@@ -161,23 +166,65 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      final list = find.byKey(ValueKey(theme.brightness));
       final title = find.text(longTitle);
-      await tester.ensureVisible(title);
+      await _scrollToHitTarget(tester, list, title);
       expect(tester.widget<Text>(title).maxLines, isNull);
       final subtitle = find.text(longSubtitle);
       expect(tester.widget<Text>(subtitle).maxLines, isNull);
-      await tester.tap(title);
+      final previousMemoryOpens = memoryOpens;
+      await tester.tap(title.hitTestable());
       await tester.pumpAndSettle();
+      expect(memoryOpens, previousMemoryOpens + 1);
       final trip = find.text(tripTitle);
-      await tester.scrollUntilVisible(trip, 120);
+      await _scrollToHitTarget(tester, list, trip);
       expect(find.text(destination), findsOneWidget);
-      await tester.tap(trip);
+      final previousTripOpens = tripOpens;
+      await tester.tap(trip.hitTestable());
       await tester.pumpAndSettle();
+      expect(tripOpens, previousTripOpens + 1);
       expect(tester.takeException(), isNull);
     }
     expect(memoryOpens, 2);
     expect(tripOpens, 2);
   });
+}
+
+/// Exercise the actual vertical scroll and pointer target. A lazily built
+/// descendant can be found before it is on screen; ensureVisible alone did
+/// not reveal these nested targets on the 360x640 large-text test surface.
+Future<void> _scrollToHitTarget(
+    WidgetTester tester, Finder list, Finder target) async {
+  final scrollable = find.descendant(
+    of: list,
+    matching: find.byType(Scrollable),
+  );
+  final viewport = find.descendant(
+    of: list,
+    matching: find.byType(Viewport),
+  );
+  expect(scrollable, findsOneWidget);
+  expect(viewport, findsOneWidget);
+  final position = tester.state<ScrollableState>(scrollable).position;
+  for (var attempt = 0;
+      attempt < 20 && target.hitTestable().evaluate().isEmpty;
+      attempt++) {
+    final visible = tester.getRect(viewport);
+    final targetIsAbove = target.evaluate().isNotEmpty &&
+        tester.getCenter(target).dy < visible.center.dy;
+    final previousOffset = position.pixels;
+    final delta = visible.height * (targetIsAbove ? 0.55 : -0.55);
+    await tester.timedDragFrom(
+      visible.center,
+      Offset(0, delta),
+      const Duration(milliseconds: 450),
+    );
+    await tester.pumpAndSettle();
+    if ((position.pixels - previousOffset).abs() < 0.5) break;
+  }
+  expect(target.hitTestable(), findsOneWidget,
+      reason: 'Target must be reachable by scrolling the real ListView.');
+  expect(tester.getRect(viewport).contains(tester.getCenter(target)), isTrue);
 }
 
 double _contrast(Color first, Color second) {
